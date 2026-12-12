@@ -1,0 +1,88 @@
+.observe {
+  margin-top: 8px;
+}
+
+.acoes--rodape {
+  margin-top: 12px;
+}
+
+.pequeno {
+  font-size: 0.8rem !important;
+  word-break: break-word;
+}
+
+.metricas {
+  margin-top: 12px;
+}
+
+details {
+  margin-top: 12px;
+}
+
+.matriz {
+  font-size: 0.84rem;
+
+  thead th {
+    vertical-align: bottom;
+  }
+
+  th[scope='row'] {
+    min-width: 17ch;
+  }
+
+  td {
+    text-align: center;
+  }
+}
+
+.papeis,
+.detalhe {
+  display: block;
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--tinta-3);
+  word-break: break-word;
+}
+
+.celula {
+  min-width: 5.5em;
+  padding: 4px 8px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-tipo);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.celula--vazia {
+  color: var(--tinta-2);
+  font-size: 0.8rem;
+}
+
+.celula--ativa {
+  border-color: var(--cor-tipo);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor-tipo) 25%, transparent);
+}
+
+.resultado p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.www code {
+  word-break: break-all;
+}
+
+.aviso-msg {
+  margin-top: 12px;
+}

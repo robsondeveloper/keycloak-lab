@@ -1,0 +1,318 @@
+<app-pagina-cabecalho tipo="sistema" caminho="/realms/lab/.well-known/openid-configuration" titulo="Aprenda Keycloak vendo cada chamada">
+  <p>
+    Cada botão deste laboratório chama o backend Quarkus, que conversa com o Keycloak por HTTP: os
+    endpoints de protocolo <strong>OAuth 2.0 / OpenID Connect</strong> e a <strong>Admin REST API</strong>.
+    O terminal no rodapé mostra a requisição exata, o <code>curl</code> ou <code>kcadm.sh</code>
+    equivalente, quem fez a chamada e quanto tempo levou.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Abra o discovery abaixo e localize <code>authorization_endpoint</code>, <code>token_endpoint</code> e <code>jwks_uri</code>.</li>
+        <li>Clique em <em>Preparar</em> duas vezes: na segunda, todos os passos voltam como <code>já existia</code>.</li>
+        <li>Abra o console admin nativo em <a href="http://localhost:28400/admin" target="_blank" rel="noopener">http://localhost:28400/admin</a> (usuário e senha no painel de credenciais).</li>
+      </ol>
+      <p class="observe"><strong>Observe:</strong> todo o resto do lab sai das URLs desse documento. Um client OIDC bem feito só precisa do <em>issuer</em>.</p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-servidor">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-servidor">Keycloak agora <span class="fraco mono">realm lab</span></h2>
+        <button type="button" class="botao botao--mini" (click)="carregar()" [disabled]="carregando()">
+          {{ carregando() ? 'Lendo…' : 'Atualizar' }}
+        </button>
+      </div>
+
+      @if (status(); as s) {
+        @if (s.realm; as realm) {
+          <dl class="metricas">
+            <div><dt>Versão</dt><dd>{{ s.versao ?? '—' }}</dd></div>
+            <div><dt>Realm</dt><dd>{{ realm.nome }} <span class="pequeno">({{ realm.nomeExibicao }})</span></dd></div>
+            <div><dt>Clients</dt><dd>{{ s.contagens?.clients ?? '—' }}</dd></div>
+            <div><dt>Usuários locais</dt><dd>{{ s.contagens?.usuarios ?? '—' }}</dd></div>
+            <div><dt>Grupos</dt><dd>{{ s.contagens?.grupos ?? '—' }}</dd></div>
+            <div><dt>Access token</dt><dd>{{ formatarSegundos(realm.accessTokenSegundos) }}</dd></div>
+            <div><dt>Sessão ociosa</dt><dd>{{ formatarSegundos(realm.sessaoOciosaSegundos) }}</dd></div>
+            <div><dt>Força bruta</dt><dd>{{ realm.forcaBruta ? realm.falhasMaximas + ' falhas' : 'desligada' }}</dd></div>
+          </dl>
+          <dl class="pares configuracao">
+            <dt>Política de senha</dt><dd><code>{{ realm.politicaSenha ?? '—' }}</code></dd>
+            <dt>SSL exigido</dt><dd><code>{{ realm.sslExigido }}</code> (HTTP liberado só para localhost e redes privadas)</dd>
+            <dt>Login com e-mail</dt><dd>{{ realm.loginComEmail ? 'sim' : 'não' }} · auto-cadastro {{ realm.registro ? 'ligado' : 'desligado' }}</dd>
+            <dt>Eventos</dt><dd>login {{ realm.eventosLogin ? 'gravados' : 'desligados' }} · admin {{ realm.eventosAdmin ? 'gravados' : 'desligados' }}</dd>
+            <dt>Remetente</dt><dd><code>{{ realm.remetenteEmail ?? '—' }}</code> (cai no Mailpit)</dd>
+          </dl>
+        } @else {
+          <p class="aviso-msg">
+            O Keycloak respondeu, mas o realm <code>lab</code> não existe. Clique em <em>Preparar</em> para criá-lo.
+          </p>
+        }
+
+        <h3 class="subtitulo">Dependências</h3>
+        <ul class="dependencias">
+          @for (d of s.dependencias; track d.nome) {
+            <li>
+              <span class="badge" [class.badge--ok]="d.estado === 'ATIVO'" [class.badge--perigo]="d.estado !== 'ATIVO'">{{ d.estado === 'ATIVO' ? 'no ar' : 'fora' }}</span>
+              <strong>{{ d.nome }}</strong>
+              <span class="chave">{{ d.detalhe }}</span>
+            </li>
+          }
+        </ul>
+      } @else if (!erro()) {
+        <p class="vazio">Lendo o estado do Keycloak…</p>
+      }
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      <div class="acoes acoes--rodape">
+        <button type="button" class="botao botao--primario" (click)="preparar()" [disabled]="ocupado()">
+          {{ ocupado() ? 'Trabalhando…' : 'Preparar' }}
+        </button>
+        @if (confirmandoRecriar()) {
+          <button type="button" class="botao botao--perigo-cheio" (click)="recriar()" [disabled]="ocupado()">
+            Confirmar: apagar o realm e recriar
+          </button>
+          <button type="button" class="botao botao--fantasma" (click)="confirmandoRecriar.set(false)">Cancelar</button>
+        } @else {
+          <button type="button" class="botao botao--perigo" (click)="recriar()" [disabled]="ocupado()">Recriar do zero</button>
+        }
+      </div>
+      @if (confirmandoRecriar()) {
+        <p class="aviso-msg">
+          Isso apaga o realm <code>lab</code> inteiro (usuários, sessões, eventos, segredos rotacionados),
+          os usuários do lab no LLDAP e a caixa do Mailpit. Depois tudo é criado de novo.
+        </p>
+      }
+
+      <div aria-live="polite">
+        @if (preparacao(); as p) {
+          <div class="ok-msg passos-preparacao">
+            <strong>{{ p.titulo }}: {{ p.dados.passos.length }} passos</strong>
+            @if (resumoPreparacao(); as r) {
+              <span> · {{ r.criados }} criados, {{ r.atualizados }} atualizados, {{ r.existiam }} já existiam</span>
+            }
+            <ul>
+              @for (passo of p.dados.passos; track $index) {
+                <li>
+                  <span class="badge" [class.badge--ok]="passo.situacao === 'CRIADO'" [class.badge--alerta]="passo.situacao === 'ATUALIZADO'">{{ rotuloSituacao[passo.situacao] }}</span>
+                  {{ passo.descricao }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-discovery">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-discovery">Discovery document</h2>
+        <span class="painel__nota">lido pelo backend em <code>keycloak:28400</code></span>
+      </div>
+      @if (status()?.discovery; as d) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--discovery">
+            <thead>
+              <tr><th scope="col">Campo</th><th scope="col">URL</th><th scope="col">Para quê</th></tr>
+            </thead>
+            <tbody>
+              @for (linha of linhasDiscovery(); track linha.campo) {
+                <tr>
+                  <th scope="row"><code>{{ linha.campo }}</code></th>
+                  <td><code class="quebra">{{ linha.url }}</code></td>
+                  <td>{{ linha.uso }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="painel__nota nota-issuer">
+          Repare: o <code>issuer</code> e o <code>authorization_endpoint</code> usam <code>localhost:28400</code>
+          (o navegador precisa chegar lá), enquanto os endpoints de “canal de trás” seguem o endereço que o
+          backend usou, <code>keycloak:28400</code>. É o <code>KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true</code>.
+        </p>
+        <div class="grade-2">
+          <div>
+            <h3 class="subtitulo">Grant types</h3>
+            <ul class="chips">
+              @for (g of d.grantTypes; track g) {
+                <li class="chip">{{ g }}</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="subtitulo">PKCE (code_challenge_methods_supported)</h3>
+            <ul class="chips">
+              @for (m of d.codeChallengeMethods; track m) {
+                <li class="chip" [class.chip--destaque]="m === 'S256'">{{ m }}</li>
+              }
+            </ul>
+            <h3 class="subtitulo">Escopos</h3>
+            <ul class="chips">
+              @for (e of d.escopos; track e) {
+                <li class="chip">{{ e }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+        <app-visor-json [valor]="d.documento" rotulo="Documento completo (JSON)" />
+      } @else if (status()) {
+        <p class="vazio">Sem realm <code>lab</code>, sem discovery. Use <em>Preparar</em>.</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-credenciais">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-credenciais">Credenciais de estudo</h2>
+        <button type="button" class="botao botao--mini" (click)="senhasVisiveis.set(!senhasVisiveis())" [attr.aria-pressed]="senhasVisiveis()">
+          {{ senhasVisiveis() ? 'Esconder senhas' : 'Mostrar senhas' }}
+        </button>
+      </div>
+      @if (credenciais(); as c) {
+        <h3 class="subtitulo">Endereços</h3>
+        <ul class="enderecos">
+          @for (e of c.enderecos; track e.url) {
+            <li><span>{{ e.nome }}</span> <a [href]="e.url" target="_blank" rel="noopener"><code>{{ e.url }}</code></a></li>
+          }
+        </ul>
+
+        <div class="grade-2">
+          <div>
+            <h3 class="subtitulo">Usuários</h3>
+            <table class="tabela tabela--compacta">
+              <thead><tr><th scope="col">Usuário</th><th scope="col">Senha</th><th scope="col">Origem</th></tr></thead>
+              <tbody>
+                @for (u of c.usuarios; track u.usuario) {
+                  <tr>
+                    <td><strong>{{ u.usuario }}</strong> <span class="fraco">{{ u.grupo ?? '' }}</span></td>
+                    <td><code>{{ senhasVisiveis() ? u.senha : mascarar(u.senha) }}</code></td>
+                    <td><span class="badge" [class.badge--tipo]="u.origem === 'LDAP'">{{ u.origem }}</span></td>
+                  </tr>
+                }
+                <tr>
+                  <td><strong>{{ c.admin.usuario }}</strong> <span class="fraco">realm master</span></td>
+                  <td><code>{{ senhasVisiveis() ? c.admin.senha : mascarar(c.admin.senha) }}</code></td>
+                  <td><span class="badge">ADMIN</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="subtitulo">Clients</h3>
+            <table class="tabela tabela--compacta">
+              <thead><tr><th scope="col">Client</th><th scope="col">Tipo</th><th scope="col">Segredo</th></tr></thead>
+              <tbody>
+                @for (cl of c.clients; track cl.clientId) {
+                  <tr>
+                    <td><code>{{ cl.clientId }}</code></td>
+                    <td>{{ cl.tipo }}</td>
+                    <td>
+                      @if (cl.segredo) {
+                        <code>{{ senhasVisiveis() ? cl.segredo : mascarar(cl.segredo) }}</code>
+                      } @else {
+                        <span class="fraco">— (público)</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="subtitulo">Na linha de comando</h3>
+        <div class="comandos">
+          <app-botao-copiar [texto]="c.comandos.join('\n')" rotulo="Copiar os comandos" />
+          <pre class="bloco-codigo" tabindex="0">{{ senhasVisiveis() ? c.comandos.join('\n') : 'Clique em “Mostrar senhas” para ver os comandos (eles levam a senha do admin).' }}</pre>
+        </div>
+      } @else {
+        <p class="vazio">Lendo credenciais…</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-roteiro">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-roteiro">Roteiro sugerido</h2>
+        <span class="painel__nota">Cada página isola uma parte do Keycloak.</span>
+      </div>
+      <ol class="roteiro">
+        @for (modulo of modulos; track modulo.rota) {
+          <li [attr.data-tipo]="modulo.tipo">
+            <a [routerLink]="'/' + modulo.rota">
+              <span class="roteiro__topo">
+                <app-tipo-tag [tipo]="modulo.tipo" />
+                <code>{{ modulo.caminho }}</code>
+              </span>
+              <strong>{{ modulo.titulo }}</strong>
+              <span class="roteiro__texto">{{ modulo.aprende }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-inicio">
+    <h2 id="conceito-inicio">Conceito</h2>
+
+    <h3>O que é o Keycloak</h3>
+    <p>
+      Um servidor de <strong>identidade e acesso</strong> (IAM) de código aberto, projeto da CNCF. As
+      aplicações não guardam senha nem tela de login: elas <strong>delegam</strong> a autenticação ao
+      Keycloak e recebem tokens assinados que dizem quem é a pessoa e o que ela pode fazer.
+    </p>
+
+    <h3>OAuth 2.0 × OpenID Connect</h3>
+    <ul>
+      <li><strong>OAuth 2.0</strong> é sobre <em>autorização</em>: um client recebe um <em>access token</em> para chamar uma API em nome de alguém (ou de si mesmo).</li>
+      <li><strong>OpenID Connect</strong> é uma camada em cima do OAuth sobre <em>autenticação</em>: acrescenta o <em>ID token</em>, o escopo <code>openid</code>, o <code>userinfo</code> e o discovery.</li>
+    </ul>
+
+    <h3>Realm, client, usuário</h3>
+    <p>
+      Um <strong>realm</strong> é um espaço isolado de usuários, clients, papéis e configurações. O realm
+      <code>master</code> só administra os outros; o lab usa o realm <code>lab</code>. Um
+      <strong>client</strong> é cada aplicação que fala com o Keycloak (SPA, BFF, serviço, TV, API).
+    </p>
+
+    <h3>Discovery e issuer</h3>
+    <p>
+      <code>/.well-known/openid-configuration</code> lista tudo o que um client precisa: endpoints,
+      grant types, algoritmos de assinatura. Bibliotecas OIDC só pedem o <strong>issuer</strong>
+      (<code>http://localhost:28400/realms/lab</code>) e descobrem o resto sozinhas.
+    </p>
+
+    <h3>Preparar é idempotente</h3>
+    <p>
+      O backend cria o realm, clients, papéis, grupos, usuários, a federação LDAP e o fluxo de
+      step-up. Cada passo primeiro consulta e só cria (ou corrige) o que falta: rodar de novo não
+      duplica nada e desfaz mudanças feitas nos roteiros.
+    </p>
+
+    <h3>Na linha de comando</h3>
+    <pre><code>docker exec -it keycloak-lab-keycloak bash
+cd /opt/keycloak/bin
+./kcadm.sh config credentials --server http://localhost:28400 \
+  --realm master --user admin
+./kcadm.sh get realms/lab
+./kcadm.sh get clients -r lab --fields clientId,publicClient</code></pre>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O Keycloak do lab roda em modo produção (<code>start</code>, com Postgres), mas com HTTP, um admin
+      de senha conhecida e segredos fixos — só para estudo. Em produção: TLS obrigatório,
+      <code>KC_HOSTNAME</code> com o domínio público, console admin fora da internet e o usuário
+      <code>admin</code> inicial trocado por contas nominais.
+    </div>
+  </aside>
+</div>

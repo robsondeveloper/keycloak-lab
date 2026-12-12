@@ -1,0 +1,70 @@
+.observe {
+  margin-top: 8px;
+}
+
+.exemplos,
+.historico {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.exemplos {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.exemplo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.84rem;
+
+  &:hover {
+    border-color: var(--cor-tipo);
+  }
+}
+
+.metodo {
+  min-width: 4.4em;
+  font-family: var(--fonte-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ok);
+
+  &[data-metodo='POST'] {
+    color: #1d4ed8;
+  }
+
+  &[data-metodo='PUT'] {
+    color: var(--alerta);
+  }
+
+  &[data-metodo='DELETE'] {
+    color: var(--perigo);
+  }
+}
+
+.requisicao {
+  display: grid;
+  gap: 10px;
+}
+
+.linha-url {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: flex-end;
+}
+
+textarea {
+  width: 100%;
+}

@@ -1,0 +1,70 @@
+.observe {
+  margin-top: 8px;
+}
+
+.tela {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px 18px 18px;
+  border-radius: var(--raio-grande);
+  border: 10px solid #2b3340;
+  background: radial-gradient(circle at 50% 20%, #1f2937, var(--term-fundo));
+  color: var(--term-tinta);
+  text-align: center;
+}
+
+.tela__instrucao {
+  color: var(--term-fraca);
+  font-size: 0.92rem;
+}
+
+.tela__url {
+  font-family: var(--fonte-mono);
+  font-size: 0.95rem;
+  word-break: break-all;
+  color: var(--term-prompt);
+}
+
+.tela__codigo {
+  margin: 6px 0;
+  font-family: var(--fonte-mono);
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+
+.tela__rodape {
+  color: var(--term-fraca);
+  font-size: 0.8rem;
+}
+
+.acoes--centro {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.centro {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.consultas {
+  margin-top: 14px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.descricao {
+  color: var(--tinta-2);
+  font-size: 0.84rem;
+}
+
+details {
+  margin-top: 12px;
+}
+
+a.botao {
+  text-decoration: none;
+}

@@ -1,0 +1,291 @@
+<app-pagina-cabecalho tipo="oidc" caminho="/realms/lab/protocol/openid-connect/auth" titulo="Authorization Code + PKCE">
+  <p>
+    O fluxo de login de uma pessoa. O navegador vai à <strong>tela de login real</strong> do Keycloak, volta
+    com um <em>code</em> de uso único, e o backend troca esse code por tokens pelo canal de trás, provando com
+    o <code>code_verifier</code> que foi ele quem começou o login.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Faça login como <code>ana</code> e acompanhe a linha do tempo.</li>
+        <li>Clique em <em>Repetir a troca do code</em> (o mesmo que recarregar o callback): <code>invalid_grant</code>.</li>
+        <li>Clique em <em>Adulterar o state</em> e veja o backend recusar.</li>
+        <li>Repita com <code>lab-spa</code> e com <code>lab-bff</code>: só no segundo vai <code>client_secret</code> (veja no terminal).</li>
+      </ol>
+      <p class="observe"><strong>Observe:</strong> o code sozinho não vale nada sem o <code>code_verifier</code>. É isso que o PKCE garante.</p>
+    </div>
+
+    @if (erroCallback() === 'state-desconhecido') {
+      <p class="aviso-msg">
+        O callback chegou com um <code>state</code> que o backend não emitiu (ou que já expirou: ele vale 10
+        minutos). Nada foi trocado. Comece um login novo.
+      </p>
+    }
+
+    <div class="mensagens" aria-live="polite">
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="ok-msg">{{ texto }}</p>
+      }
+    </div>
+
+    @if (resultado(); as r) {
+      <section class="painel" aria-labelledby="titulo-resultado">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-resultado">
+            <span class="passo-num" aria-hidden="true">3</span> De volta do Keycloak
+          </h2>
+          <span class="badge" [class.badge--ok]="r.situacao === 'CONCLUIDO'" [class.badge--perigo]="r.situacao === 'ERRO'">{{ rotuloSituacao[r.situacao] }}</span>
+        </div>
+
+        <dl class="metricas">
+          <div><dt>Client</dt><dd>{{ r.client }}</dd></div>
+          <div><dt>Usuário</dt><dd>{{ r.usuario ?? '—' }}</dd></div>
+          <div><dt>Trocas do code</dt><dd>{{ r.tentativas }}</dd></div>
+          <div><dt>Escopo</dt><dd class="pequeno">{{ r.tokens?.escopo ?? '—' }}</dd></div>
+        </dl>
+        @if (r.erro) {
+          <p class="erro-msg">{{ r.erro }}</p>
+        }
+
+        <h3 class="subtitulo">Linha do tempo</h3>
+        <ol class="linha-tempo">
+          @for (c of linhaTempo(); track $index) {
+            <li>
+              <span class="linha-tempo__topo">
+                <span class="badge">{{ c.alvo }}</span>
+                <strong class="mono">{{ c.metodo }}</strong>
+                <span class="status-http" [attr.data-faixa]="faixaStatus(c.status)">{{ c.status ?? '—' }}</span>
+                <span class="fraco">{{ formatarDuracao(c.duracaoMs) }}</span>
+              </span>
+              <code class="quebra caminho">{{ c.caminho }}</code>
+              <span class="explicacao">{{ explicarEtapa(c, $index) }}</span>
+              @if (c.erro) {
+                <span class="erro-etapa">{{ c.erro }}</span>
+              }
+            </li>
+          }
+        </ol>
+
+        <div class="acoes acoes--rodape">
+          <button type="button" class="botao" (click)="repetir()" [disabled]="ocupado()">Repetir a troca do code</button>
+          <button type="button" class="botao" (click)="adulterarState()" [disabled]="ocupado()">Adulterar o state</button>
+          <button type="button" class="botao botao--fantasma" (click)="novoLogin()">Novo login</button>
+        </div>
+      </section>
+
+      @if (r.tokens; as t) {
+        <section class="painel" aria-labelledby="titulo-tokens">
+          <div class="painel__topo">
+            <h2 class="painel__titulo" id="titulo-tokens">Tokens recebidos</h2>
+            <button type="button" class="botao botao--tipo botao--mini" (click)="analisar()">Analisar na Anatomia →</button>
+          </div>
+          <p class="painel__nota">
+            Guardados para os módulos <a routerLink="/tokens">4</a>, <a routerLink="/servicos">5</a> e
+            <a routerLink="/console">11</a>. Aqui eles aparecem inteiros (exceção didática); no terminal,
+            mascarados.
+          </p>
+          <div class="tokens">
+            @if (t.accessToken) {
+              <app-visor-jwt [token]="t.accessToken" rotulo="access token" />
+            }
+            @if (t.idToken) {
+              <app-visor-jwt [token]="t.idToken" rotulo="ID token" />
+            }
+            @if (t.refreshToken) {
+              <app-visor-jwt [token]="t.refreshToken" rotulo="refresh token" />
+            }
+          </div>
+
+          <h3 class="subtitulo">Access × ID token</h3>
+          <div class="rolagem-x">
+            <table class="tabela tabela--compacta">
+              <thead><tr><th scope="col">Claim</th><th scope="col">Access token (para a API)</th><th scope="col">ID token (para o client)</th></tr></thead>
+              <tbody>
+                @for (linha of comparacaoClaims(); track linha.nome) {
+                  <tr>
+                    <th scope="row"><code>{{ linha.nome }}</code></th>
+                    <td><code class="quebra">{{ linha.access }}</code></td>
+                    <td><code class="quebra">{{ linha.id }}</code></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <details>
+            <summary>Todos os claims do access token</summary>
+            <app-tabela-claims [claims]="r.claimsAccess" />
+          </details>
+          <details>
+            <summary>Todos os claims do ID token</summary>
+            <app-tabela-claims [claims]="r.claimsId" />
+          </details>
+        </section>
+      }
+    }
+
+    <section class="painel" aria-labelledby="titulo-pedido">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-pedido">
+          <span class="passo-num" aria-hidden="true">1</span> Montar o pedido de login
+        </h2>
+      </div>
+      <form class="formulario-fluxo" (submit)="iniciar($event)" novalidate>
+        <fieldset class="opcoes">
+          <legend>Client</legend>
+          <label class="opcao">
+            <input type="radio" value="lab-spa" [formField]="pedidoForm.client" />
+            <span><strong>lab-spa</strong> · público, só PKCE</span>
+          </label>
+          <label class="opcao">
+            <input type="radio" value="lab-bff" [formField]="pedidoForm.client" />
+            <span><strong>lab-bff</strong> · confidencial, PKCE + segredo</span>
+          </label>
+        </fieldset>
+        <div class="formulario">
+          <label class="campo campo--largo">
+            <span>Escopo (scope)</span>
+            <input type="text" autocomplete="off" [formField]="pedidoForm.escopo" [attr.aria-invalid]="pedidoForm.escopo().touched() && pedidoForm.escopo().invalid()" />
+          </label>
+          <label class="campo">
+            <span>prompt</span>
+            <select [formField]="pedidoForm.prompt">
+              <option value="">(nenhum: usa o SSO)</option>
+              <option value="login">login (pede a senha de novo)</option>
+              <option value="consent">consent</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>acr_values (step-up)</span>
+            <select [formField]="pedidoForm.acr">
+              <option value="">(nenhum)</option>
+              <option value="senha">senha (nível 1)</option>
+              <option value="mfa">mfa (nível 2: senha + OTP)</option>
+            </select>
+          </label>
+        </div>
+        @if (pedidoForm.escopo().touched()) {
+          @for (problema of pedidoForm.escopo().errors(); track problema.kind) {
+            <p class="erro-campo">{{ problema.message }}</p>
+          }
+        }
+        @if (pedido().acr && pedido().client === 'lab-spa') {
+          <p class="painel__nota">O fluxo de step-up está ligado ao <code>lab-bff</code>; no <code>lab-spa</code> o acr é ignorado.</p>
+        }
+        <div class="acoes">
+          <button type="submit" class="botao botao--tipo" [disabled]="ocupado()">Gerar URL de autorização</button>
+        </div>
+      </form>
+    </section>
+
+    @if (inicio(); as i) {
+      <section class="painel" aria-labelledby="titulo-autorizacao">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-autorizacao">
+            <span class="passo-num" aria-hidden="true">2</span> Ir ao Keycloak
+          </h2>
+          <span class="badge">{{ i.client }}</span>
+        </div>
+        <dl class="pares">
+          <dt>code_verifier</dt>
+          <dd><code class="valor-secreto">{{ i.codeVerifier }}</code> <span class="fraco">(fica no backend, só vai na troca)</span></dd>
+          <dt>code_challenge</dt>
+          <dd><code class="valor-secreto">{{ i.codeChallenge }}</code> <span class="fraco">({{ i.metodoDesafio }})</span></dd>
+          <dt>state</dt>
+          <dd><code class="valor-secreto">{{ i.state }}</code></dd>
+          <dt>nonce</dt>
+          <dd><code class="valor-secreto">{{ i.nonce }}</code></dd>
+          <dt>redirect_uri</dt>
+          <dd><code>{{ i.redirectUri }}</code></dd>
+        </dl>
+        <div class="acoes s256">
+          <button type="button" class="botao botao--mini" (click)="conferirS256()">Conferir o S256 no navegador</button>
+          @if (s256Confere() === true) {
+            <span class="badge badge--ok">BASE64URL(SHA-256(verifier)) = challenge ✓</span>
+          } @else if (s256Confere() === false) {
+            <span class="badge badge--perigo">não confere</span>
+          }
+        </div>
+
+        <h3 class="subtitulo">Parâmetros da URL de autorização</h3>
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <tbody>
+              @for (p of parametros(); track p.nome) {
+                <tr><th scope="row"><code>{{ p.nome }}</code></th><td><code class="quebra">{{ p.valor }}</code></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="url-autorizacao">
+          <code class="quebra">{{ i.urlAutorizacao }}</code>
+          <app-botao-copiar [texto]="i.urlAutorizacao" rotulo="Copiar a URL de autorização" />
+        </div>
+        <div class="acoes acoes--rodape">
+          <a class="botao botao--primario" [href]="i.urlAutorizacao">Abrir a tela de login do Keycloak</a>
+          <span class="painel__nota">Esta página sai e volta sozinha depois do login.</span>
+        </div>
+      </section>
+    }
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-fluxo">
+    <h2 id="conceito-fluxo">Conceito</h2>
+
+    <h3>Dois canais</h3>
+    <p>
+      O <strong>canal da frente</strong> é o navegador: ele leva o pedido de login e traz de volta o
+      <em>code</em>, ambos visíveis na barra de endereço e no histórico. O <strong>canal de trás</strong>
+      é a chamada direta do backend ao token endpoint: é ali, longe do navegador, que os tokens são
+      entregues.
+    </p>
+
+    <h3>PKCE (RFC 7636)</h3>
+    <p>
+      Antes de ir ao login, o client sorteia o <code>code_verifier</code> e manda só
+      <code>code_challenge = BASE64URL(SHA-256(verifier))</code>. Na troca, o Keycloak recalcula o hash do
+      verifier recebido: quem roubou o code no canal da frente não tem o verifier. Use sempre
+      <code>S256</code>; <code>plain</code> não protege nada.
+    </p>
+
+    <h3>state e nonce</h3>
+    <ul>
+      <li><strong>state</strong>: valor aleatório que o client guarda e confere na volta. Impede que um atacante injete o code dele no seu navegador (CSRF de login).</li>
+      <li><strong>nonce</strong>: vai no pedido e volta dentro do ID token. Impede reaproveitar um ID token antigo.</li>
+      <li><strong>iss</strong> no callback (RFC 9207): diz qual servidor emitiu o code, contra ataques de <em>mix-up</em> quando há mais de um provedor.</li>
+    </ul>
+
+    <h3>SPA × BFF</h3>
+    <p>
+      O <code>lab-spa</code> imita um app que roda no navegador: público, sem segredo. O
+      <code>lab-bff</code> é o padrão <em>Backend for Frontend</em>: o backend é o client confidencial e
+      guarda os tokens; o navegador fica só com um cookie de sessão. É a recomendação atual para SPAs.
+    </p>
+
+    <h3>Por que não usar a senha direta (ROPC)</h3>
+    <p>
+      No <em>Resource Owner Password Credentials</em> a aplicação recebe a senha e a repassa ao token
+      endpoint. Parece mais simples, mas a aplicação passa a ver e poder guardar a senha, não há como pedir
+      OTP, passkey ou consentimento, e o usuário se acostuma a digitar a senha fora do Keycloak (o que
+      treina para o phishing). Ele saiu do OAuth 2.1, junto com o fluxo <em>implicit</em>. No lab, nenhum
+      client tem ROPC ligado; só os testes automatizados criam um client temporário (<code>teste-ropc</code>)
+      e o removem ao terminar.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Este lab guarda os tokens do último login no <code>sessionStorage</code> para as outras páginas
+      analisarem. Numa aplicação real, tokens não ficam no armazenamento do navegador: use o padrão BFF
+      com cookie <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite</code>.
+    </div>
+  </aside>
+</div>

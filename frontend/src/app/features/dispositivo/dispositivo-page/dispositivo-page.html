@@ -1,0 +1,156 @@
+<app-pagina-cabecalho tipo="oidc" caminho="/realms/lab/protocol/openid-connect/auth/device" titulo="Device Authorization Grant">
+  <p>
+    Uma “TV” sem teclado precisa de login. Ela pede um código ao Keycloak, mostra um código curto na tela
+    e fica perguntando se já deu. A pessoa abre a URL no celular (aqui, outra aba), digita o código,
+    faz login e aprova. É o mesmo fluxo do <code>gh auth login</code>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Inicie o fluxo e consulte: o polling devolve <code>authorization_pending</code>.</li>
+        <li>Abra a URL de verificação numa <strong>janela anônima</strong>, confirme o código e logue como <code>bruno</code>.</li>
+        <li>Clique em <em>Consultar duas vezes seguidas</em>: a segunda volta <code>slow_down</code> e o intervalo aumenta.</li>
+      </ol>
+      <p class="observe"><strong>Observe:</strong> o aparelho nunca vê a senha. Ele só tem o <code>device_code</code>, que guarda em segredo.</p>
+    </div>
+
+    <div class="mensagens" aria-live="polite">
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-tv">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-tv">A TV</h2>
+        <button type="button" class="botao botao--tipo" (click)="iniciar()" [disabled]="ocupado()">
+          {{ inicio() ? 'Recomeçar' : 'Ligar a TV (iniciar)' }}
+        </button>
+      </div>
+
+      @if (inicio(); as i) {
+        <div class="tela" role="group" aria-label="Tela da TV">
+          <p class="tela__instrucao">Para entrar, acesse</p>
+          <p class="tela__url">{{ i.verificationUri }}</p>
+          <p class="tela__instrucao">e digite o código</p>
+          <p class="tela__codigo">{{ i.userCode }}</p>
+          <p class="tela__rodape">
+            @if (restante() > 0) {
+              expira em {{ restanteTexto() }}
+            } @else {
+              código expirado
+            }
+          </p>
+        </div>
+        <div class="acoes acoes--centro">
+          <a class="botao botao--primario" [href]="i.verificationUriComplete" target="_blank" rel="noopener">Abrir a verificação em nova aba</a>
+          <app-botao-copiar [texto]="i.verificationUriComplete" rotulo="Copiar a URL de verificação com o código" />
+        </div>
+        <p class="painel__nota centro">
+          Dica: copie a URL e cole numa janela anônima, para logar como <code>bruno</code> sem a sessão SSO desta janela.
+        </p>
+      } @else {
+        <p class="vazio">Ligue a TV para pedir um código ao Keycloak.</p>
+      }
+    </section>
+
+    @if (inicio()) {
+      <section class="painel" aria-labelledby="titulo-polling">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-polling">Polling do token</h2>
+          <span class="painel__nota">intervalo atual: {{ intervalo() }} s</span>
+        </div>
+        <div class="acoes">
+          <button type="button" class="botao botao--tipo" (click)="consultar()" [disabled]="ocupado() || terminou()">Consultar agora</button>
+          <button type="button" class="botao" (click)="consultarRapido()" [disabled]="ocupado() || terminou()">Consultar duas vezes seguidas</button>
+          <button type="button" class="botao" (click)="alternarAutomatico()" [disabled]="terminou()" [attr.aria-pressed]="automatico()">
+            {{ automatico() ? 'Parar o polling automático' : 'Polling automático (a cada ' + intervalo() + ' s)' }}
+          </button>
+        </div>
+
+        @if (consultas().length) {
+          <ol class="linha-tempo consultas" aria-live="polite">
+            @for (r of consultas(); track $index) {
+              <li [attr.data-situacao]="r.consulta.situacao">
+                <span class="linha-tempo__topo">
+                  <time class="fraco mono" [attr.datetime]="r.hora.toISOString()">{{ r.hora | date: 'HH:mm:ss' }}</time>
+                  <span class="badge" [class.badge--ok]="r.consulta.situacao === 'CONCLUIDO'" [class.badge--alerta]="r.consulta.situacao === 'DEVAGAR' || r.consulta.situacao === 'PENDENTE'" [class.badge--perigo]="r.consulta.situacao === 'EXPIRADO' || r.consulta.situacao === 'NEGADO'">{{ r.consulta.situacao }}</span>
+                  @if (r.consulta.erro) {
+                    <code>{{ r.consulta.erro }}</code>
+                  }
+                  <span class="fraco">tentativa {{ r.consulta.tentativas }} · intervalo {{ r.consulta.intervaloSegundos }} s</span>
+                </span>
+                @if (r.consulta.descricao) {
+                  <span class="descricao">{{ r.consulta.descricao }}</span>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    }
+
+    @if (ultima(); as u) {
+      @if (u.situacao === 'CONCLUIDO' && u.tokens) {
+        <section class="painel" aria-labelledby="titulo-tokens-tv">
+          <div class="painel__topo">
+            <h2 class="painel__titulo" id="titulo-tokens-tv">A TV entrou como {{ u.usuario }}</h2>
+            <button type="button" class="botao botao--tipo botao--mini" (click)="analisar()">Analisar na Anatomia →</button>
+          </div>
+          @if (u.tokens.accessToken) {
+            <app-visor-jwt [token]="u.tokens.accessToken" rotulo="access token" />
+          }
+          <details>
+            <summary>Claims do access token</summary>
+            <app-tabela-claims [claims]="u.claimsAccess" [destaque]="['azp', 'preferred_username']" />
+          </details>
+          <p class="painel__nota">Tokens guardados para <a routerLink="/tokens">Anatomia</a> e <a routerLink="/servicos">Serviços</a>.</p>
+        </section>
+      }
+    }
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-dispositivo">
+    <h2 id="conceito-dispositivo">Conceito</h2>
+
+    <h3>Para que serve (RFC 8628)</h3>
+    <p>
+      Aparelhos sem navegador ou sem teclado decente: smart TVs, consoles, CLIs, IoT. O login acontece num
+      segundo aparelho que tem navegador; o primeiro só espera.
+    </p>
+
+    <h3>Dois códigos</h3>
+    <ul>
+      <li><strong>device_code</strong>: longo e secreto, fica no aparelho e é o que vai no polling.</li>
+      <li><strong>user_code</strong>: curto e legível (<code>WDJB-MJHT</code>), para a pessoa digitar.</li>
+    </ul>
+
+    <h3>Polling educado</h3>
+    <p>
+      O aparelho pergunta ao token endpoint a cada <code>interval</code> segundos. Respostas possíveis:
+      <code>authorization_pending</code> (continue), <code>slow_down</code> (você está rápido demais: some
+      5 s ao intervalo), <code>expired_token</code> (recomece), <code>access_denied</code> (a pessoa
+      recusou) ou os tokens.
+    </p>
+
+    <h3>Client público</h3>
+    <p>
+      O <code>lab-dispositivo</code> não tem segredo: um app instalado não consegue guardá-lo. Quem prova
+      a posse é o <code>device_code</code>, que só o aparelho conhece.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      <em>Device code phishing</em>: um atacante inicia o fluxo e manda o <code>user_code</code> para a
+      vítima com um pretexto (“confirme seu acesso”). Se ela aprovar, quem recebe os tokens é o atacante.
+      A tela de aprovação deve dizer claramente qual aplicação está pedindo acesso, e o código deve expirar
+      rápido.
+    </div>
+  </aside>
+</div>

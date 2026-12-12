@@ -1,0 +1,94 @@
+.observe {
+  margin-top: 8px;
+}
+
+.acoes--rodape {
+  margin-top: 12px;
+}
+
+.colar {
+  margin-top: 12px;
+
+  textarea {
+    width: 100%;
+  }
+}
+
+.motivo {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border-radius: var(--raio);
+  background: var(--ok-fundo);
+  color: var(--ok);
+  font-size: 0.88rem;
+}
+
+.motivo--falha {
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+}
+
+.pequeno {
+  font-size: 0.8rem !important;
+  word-break: break-all;
+}
+
+.expirado {
+  color: var(--perigo);
+}
+
+.subtitulo {
+  margin-top: 16px;
+}
+
+.modulo,
+.assinatura {
+  display: block;
+  max-height: 4.8em;
+  overflow: auto;
+  font-size: 0.76rem;
+}
+
+.partes {
+  margin-top: 14px;
+}
+
+.online {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.tabela--compacta {
+  margin-top: 14px;
+  font-size: 0.8rem;
+
+  caption {
+    text-align: left;
+    font-weight: 650;
+    padding-bottom: 6px;
+  }
+}
+
+.mudou {
+  background: color-mix(in srgb, var(--cor-tipo) 8%, white);
+}
+
+.logout {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 14px;
+  font-size: 0.8rem;
+}
+
+a.botao {
+  text-decoration: none;
+}

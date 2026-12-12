@@ -1,0 +1,122 @@
+.observe {
+  margin-top: 8px;
+}
+
+.acoes--rodape {
+  margin-top: 14px;
+}
+
+.passo-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--cor-tipo);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.pequeno {
+  font-size: 0.8rem !important;
+  word-break: break-word;
+}
+
+.subtitulo {
+  margin-top: 16px;
+}
+
+.caminho {
+  font-size: 0.78rem;
+  color: var(--tinta-2);
+}
+
+.explicacao {
+  color: var(--tinta-2);
+  font-size: 0.84rem;
+}
+
+.erro-etapa {
+  color: var(--perigo);
+  font-size: 0.82rem;
+}
+
+.tokens {
+  display: grid;
+  gap: 12px;
+}
+
+.tabela--compacta {
+  font-size: 0.8rem;
+}
+
+details {
+  margin-top: 12px;
+}
+
+.formulario-fluxo {
+  display: grid;
+  gap: 12px;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tinta-2);
+    margin-bottom: 4px;
+  }
+}
+
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  cursor: pointer;
+  font-size: 0.9rem;
+
+  &:has(input:checked) {
+    border-color: var(--cor-tipo);
+    background: color-mix(in srgb, var(--cor-tipo) 7%, white);
+  }
+
+  input {
+    accent-color: var(--cor-tipo);
+  }
+}
+
+.s256 {
+  margin-top: 10px;
+}
+
+.url-autorizacao {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  font-size: 0.78rem;
+
+  code {
+    flex: 1;
+  }
+}
+
+a.botao {
+  text-decoration: none;
+}

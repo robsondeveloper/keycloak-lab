@@ -1,0 +1,68 @@
+.observe {
+  margin-top: 8px;
+}
+
+.acoes--rodape {
+  margin-top: 14px;
+}
+
+.lados {
+  gap: 16px;
+}
+
+.entradas {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.entrada {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--cor-tipo);
+  border-radius: var(--raio);
+  font-size: 0.86rem;
+}
+
+.entrada__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dn {
+  font-size: 0.78rem;
+  color: var(--tinta-2);
+}
+
+.grupos {
+  font-size: 0.8rem;
+}
+
+.lista {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.bloco {
+  display: block;
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.sync {
+  margin-top: 12px;
+}
+
+.erro-campo {
+  margin-top: 6px;
+}

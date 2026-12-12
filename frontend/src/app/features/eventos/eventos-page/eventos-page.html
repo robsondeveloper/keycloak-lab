@@ -1,0 +1,242 @@
+<app-pagina-cabecalho tipo="evento" caminho="/admin/realms/lab/events" titulo="Sessões e eventos">
+  <p>
+    Cada login cria uma <strong>sessão SSO</strong> no Keycloak, e tudo o que acontece fica registrado:
+    eventos de usuário (logins, erros, renovações) e eventos de admin (quem mudou o quê). Quando uma sessão
+    acaba, o Keycloak pode avisar a aplicação por trás do navegador: o <strong>backchannel logout</strong>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Logue <code>ana</code> com o <code>lab-bff</code> em duas janelas (uma normal e uma anônima) e veja duas sessões.</li>
+        <li>Derrube uma pelo painel e veja o <em>backchannel logout</em> chegar ao backend, ao vivo.</li>
+        <li>Abra os eventos de admin gerados pelos módulos anteriores.</li>
+      </ol>
+      <p class="observe"><strong>Observe:</strong> o backchannel é o Keycloak avisando a aplicação por trás do navegador.</p>
+    </div>
+
+    <div class="mensagens" aria-live="polite">
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="ok-msg">{{ texto }}</p>
+      }
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-sessoes">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-sessoes">Sessões ativas</h2>
+        <div class="acoes">
+          <a class="botao botao--mini" routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff' }">Novo login com lab-bff</a>
+          <button type="button" class="botao botao--mini" (click)="carregarSessoes()">Atualizar</button>
+        </div>
+      </div>
+      @if (sessoes(); as lista) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <thead>
+              <tr><th scope="col">Usuário</th><th scope="col">Clients</th><th scope="col">Início</th><th scope="col">Último acesso</th><th scope="col">IP</th><th scope="col"><span class="sr-only">Ação</span></th></tr>
+            </thead>
+            <tbody>
+              @for (s of lista; track s.id) {
+                <tr>
+                  <td><strong>{{ s.usuario }}</strong><code class="bloco fraco">{{ s.id }}</code></td>
+                  <td>
+                    <ul class="chips">
+                      @for (c of s.clients; track c) {
+                        <li class="chip" [class.chip--destaque]="c === 'lab-bff'">{{ c }}</li>
+                      }
+                    </ul>
+                  </td>
+                  <td>{{ formatarData(s.inicio) }}</td>
+                  <td>{{ formatarData(s.ultimoAcesso) }}</td>
+                  <td><code>{{ s.ip ?? '—' }}</code></td>
+                  <td><button type="button" class="botao botao--mini botao--perigo" (click)="derrubar(s)" [disabled]="ocupado()" [attr.aria-label]="'Derrubar a sessão de ' + s.usuario">Derrubar</button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="fraco">Nenhuma sessão. Faça login no módulo 3 ou 6.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (usuariosComSessao().length) {
+          <div class="acoes acoes--rodape">
+            <span class="painel__nota">Logout de todas as sessões:</span>
+            @for (u of usuariosComSessao(); track u) {
+              <button type="button" class="botao botao--mini" (click)="logoutGeral(u)" [disabled]="ocupado()">{{ u }}</button>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-backchannel">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-backchannel">Backchannel logout recebido</h2>
+        <div class="acoes">
+          <span class="sse" [attr.data-estado]="estadoSse()" role="status">
+            <span class="ponto" aria-hidden="true"></span>
+            {{ estadoSse() === 'conectado' ? 'ao vivo (SSE)' : estadoSse() === 'reconectando' ? 'reconectando…' : estadoSse() === 'indisponivel' ? 'sem SSE' : 'conectando…' }}
+          </span>
+          <button type="button" class="botao botao--mini" (click)="limparRecebidos()" [disabled]="!recebidos().length || ocupado()">Limpar</button>
+        </div>
+      </div>
+      <p class="painel__nota nota-backchannel">
+        O Keycloak chama <code>http://backend:28280/v1/fluxos/backchannel-logout</code> pela rede do Docker:
+        só funciona com o backend rodando no compose (em <code>quarkus:dev</code>, fora do Docker, o aviso não chega).
+      </p>
+      <ul class="recebidos" aria-live="polite">
+        @for (r of recebidos(); track r.id) {
+          <li class="recebido" [class.recebido--invalido]="!r.valido">
+            <div class="recebido__topo">
+              <span class="badge" [class.badge--ok]="r.valido" [class.badge--perigo]="!r.valido">{{ r.valido ? 'válido' : 'inválido' }}</span>
+              <strong>{{ r.usuario ?? r.sub ?? '?' }}</strong>
+              <span class="fraco">{{ formatarData(r.recebidoEm) }}</span>
+            </div>
+            <p class="motivo">{{ r.motivo }}</p>
+            <dl class="pares">
+              <dt>sid</dt><dd><code>{{ r.sid ?? '—' }}</code></dd>
+              <dt>aud</dt><dd><code>{{ r.audiencia.join(', ') }}</code></dd>
+              <dt>iss</dt><dd><code>{{ r.issuer ?? '—' }}</code></dd>
+            </dl>
+            <app-visor-json [valor]="r.payload" rotulo="Payload do logout_token" />
+          </li>
+        } @empty {
+          <li class="vazio">Nada ainda. Derrube uma sessão que passou pelo <code>lab-bff</code>, ou saia pela <a routerLink="/tokens">Anatomia</a>.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-login">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-login">Eventos de usuário</h2>
+      </div>
+      <form class="formulario" (submit)="carregarLogin($event)">
+        <label class="campo">
+          <span>Tipo</span>
+          <select (change)="tipoLogin.set(valor($event))">
+            @for (t of tiposLogin; track t) {
+              <option [value]="t" [selected]="t === tipoLogin()">{{ t || '(todos)' }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Usuário</span>
+          <input type="text" autocomplete="off" [value]="usuarioLogin()" (input)="usuarioLogin.set(valor($event))" />
+        </label>
+        <button type="submit" class="botao botao--tipo">Filtrar</button>
+      </form>
+      @if (eventosLogin(); as lista) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta eventos">
+            <thead><tr><th scope="col">Hora</th><th scope="col">Tipo</th><th scope="col">Usuário</th><th scope="col">Client</th><th scope="col">Detalhes</th></tr></thead>
+            <tbody>
+              @for (e of lista; track $index) {
+                <tr [class.erro-linha]="e.erro">
+                  <td>{{ formatarData(e.hora) }}</td>
+                  <td><code>{{ e.tipo }}</code>@if (e.erro) {<span class="bloco erro-texto">{{ e.erro }}</span>}</td>
+                  <td>{{ e.usuario ?? '—' }}</td>
+                  <td><code>{{ e.client ?? '—' }}</code></td>
+                  <td>
+                    <details>
+                      <summary>ver</summary>
+                      <dl class="pares detalhes">
+                        <dt>ip</dt><dd><code>{{ e.ip ?? '—' }}</code></dd>
+                        <dt>sessão</dt><dd><code>{{ e.sessao ?? '—' }}</code></dd>
+                        @for (par of e.detalhes | keyvalue; track par.key) {
+                          <dt>{{ par.key }}</dt><dd><code class="quebra">{{ par.value }}</code></dd>
+                        }
+                      </dl>
+                    </details>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="fraco">Nenhum evento com esse filtro.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-admin">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-admin">Eventos de admin</h2>
+        <button type="button" class="botao botao--mini" (click)="carregarAdmin()">Atualizar</button>
+      </div>
+      @if (eventosAdmin(); as lista) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta eventos">
+            <thead><tr><th scope="col">Hora</th><th scope="col">Operação</th><th scope="col">Recurso</th><th scope="col">Autor</th><th scope="col">Representação</th></tr></thead>
+            <tbody>
+              @for (e of lista; track $index) {
+                <tr [class.erro-linha]="e.erro">
+                  <td>{{ formatarData(e.hora) }}</td>
+                  <td><span class="badge">{{ e.operacao }}</span></td>
+                  <td><code>{{ e.recurso }}</code><code class="bloco fraco quebra">{{ e.caminho }}</code>@if (e.erro) {<span class="bloco erro-texto">{{ e.erro }}</span>}</td>
+                  <td>{{ e.autor ?? '—' }}</td>
+                  <td>
+                    @if (e.representacao) {
+                      <app-visor-json [valor]="representacao(e)" rotulo="JSON" />
+                    } @else {
+                      <span class="fraco">—</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="fraco">Nenhum evento de admin ainda.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-eventos">
+    <h2 id="conceito-eventos">Conceito</h2>
+
+    <h3>Sessão SSO</h3>
+    <p>
+      Ao logar, o Keycloak cria uma <strong>sessão de usuário</strong> (guardada no cookie
+      <code>KEYCLOAK_SESSION</code> do navegador) e, para cada client que a usa, uma <strong>sessão de
+      client</strong>. É ela que permite entrar no segundo app sem digitar a senha de novo. O
+      <code>sid</code> dos tokens é o id dessa sessão.
+    </p>
+
+    <h3>Logout pela frente × por trás</h3>
+    <ul>
+      <li><strong>Front-channel</strong>: o navegador visita uma URL de cada app (iframes). Falha se o navegador fechar ou bloquear cookies de terceiros.</li>
+      <li><strong>Back-channel</strong> (OIDC Back-Channel Logout): o Keycloak faz um POST direto ao backend do app com um <code>logout_token</code> assinado. Não depende do navegador.</li>
+    </ul>
+
+    <h3>O logout_token</h3>
+    <p>
+      É um JWT com <code>iss</code>, <code>aud</code> (o client), <code>iat</code>, <code>jti</code>,
+      <code>sid</code> e o claim <code>events</code> com
+      <code>http://schemas.openid.net/event/backchannel-logout</code>. Ele <em>não</em> pode ter
+      <code>nonce</code>. O backend valida a assinatura pela JWKS, como um token qualquer, e encerra a
+      sessão local daquele <code>sid</code>.
+    </p>
+
+    <h3>Eventos</h3>
+    <p>
+      Eventos de usuário e de admin ficam no banco do Keycloak (ligados no realm do lab) e também passam
+      pelos <em>event listeners</em>: o padrão escreve no log; um listener próprio (SPI) pode mandar para
+      Kafka, SIEM ou auditoria.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Eventos guardam IPs, usuários e, nos de admin, a representação inteira do que mudou. Configure
+      expiração (<code>eventsExpiration</code>), limite o acesso à Admin API e trate esses dados como
+      pessoais.
+    </div>
+  </aside>
+</div>

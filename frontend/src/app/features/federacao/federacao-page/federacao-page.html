@@ -1,0 +1,216 @@
+<app-pagina-cabecalho tipo="ldap" caminho="ou=people,dc=lab,dc=local" titulo="Federação LDAP">
+  <p>
+    Muitas empresas já têm os usuários num diretório (Active Directory, OpenLDAP). Com a
+    <strong>federação</strong>, o Keycloak lê esses usuários do diretório e confere a senha lá, sem copiar
+    a senha para o próprio banco. Aqui o diretório é o <strong>lldap</strong>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Busque <code>diego</code> no LDAP e confirme que ele ainda não tem cópia no Keycloak.</li>
+        <li>Sincronize e veja-o aparecer, com o link de federação.</li>
+        <li>Logue como <code>diego</code> no <a routerLink="/fluxo-codigo">módulo 3</a>.</li>
+        <li>Tente trocar a senha dele pelo Keycloak: o modo <code>READ_ONLY</code> recusa.</li>
+      </ol>
+      <p class="observe"><strong>Observe:</strong> com federação, a senha continua no diretório. O Keycloak só a confere.</p>
+    </div>
+
+    <div class="callout callout--cuidado">
+      <strong>Importação sob demanda</strong>
+      Listar ou buscar usuários no Keycloak (a tela <a routerLink="/usuarios">Usuários</a>, o console admin,
+      <code>GET /admin/realms/lab/users</code>) também consulta o LDAP e <em>importa</em> quem ainda não
+      estava no banco. Se <code>diego</code> já aparecer como importado, use <em>Apagar cópias locais</em>
+      para repetir o roteiro do zero.
+    </div>
+
+    <div class="mensagens" aria-live="polite">
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="ok-msg">{{ texto }}</p>
+      }
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-provedor">
+      <h2 class="painel__titulo" id="titulo-provedor">Provedor de federação</h2>
+      @if (provedor(); as p) {
+        <dl class="pares">
+          <dt>Nome</dt><dd><code>{{ p.nome }}</code> <span class="fraco">({{ p.fornecedor }})</span></dd>
+          <dt>Connection URL</dt><dd><code>{{ p.url }}</code></dd>
+          <dt>Users DN</dt><dd><code>{{ p.usersDn }}</code></dd>
+          <dt>Bind DN</dt><dd><code>{{ p.bindDn }}</code></dd>
+          <dt>Filtro de usuários</dt><dd><code>{{ p.filtroUsuarios ?? '(nenhum)' }}</code> <span class="fraco">esconde o admin do diretório</span></dd>
+          <dt>Modo de edição</dt><dd><span class="badge badge--tipo">{{ p.modoEdicao }}</span></dd>
+          <dt>Importar usuários</dt><dd>{{ p.importar ? 'sim (cópia local, sem senha)' : 'não' }}</dd>
+          <dt>Mappers</dt>
+          <dd>
+            <ul class="chips">
+              @for (m of p.mappers; track m.nome) {
+                <li class="chip" [attr.title]="m.tipo">{{ m.nome }}</li>
+              }
+            </ul>
+          </dd>
+        </dl>
+      } @else if (!erro()) {
+        <p class="vazio">Lendo o provedor…</p>
+      }
+    </section>
+
+    <div class="grade-2 lados">
+      <section class="painel" aria-labelledby="titulo-ldap">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-ldap">No diretório (LDAP)</h2>
+        </div>
+        <form class="formulario" (submit)="buscarLdap($event)" novalidate>
+          <label class="campo">
+            <span>uid (vazio = todos)</span>
+            <input type="text" autocomplete="off" [value]="uid()" (input)="editarUid($event)" />
+          </label>
+          <button type="submit" class="botao botao--tipo" [disabled]="ocupado()">Buscar</button>
+        </form>
+        @if (entradas(); as lista) {
+          <ul class="entradas">
+            @for (e of lista; track e.dn) {
+              <li class="entrada">
+                <div class="entrada__topo">
+                  <strong>{{ e.uid }}</strong>
+                  @if (importados().has(e.uid)) {
+                    <span class="badge badge--ok">tem cópia no Keycloak</span>
+                  } @else {
+                    <span class="badge">só no LDAP</span>
+                  }
+                </div>
+                <code class="quebra dn">{{ e.dn }}</code>
+                <span class="fraco">{{ e.nome ?? '' }} · {{ e.email ?? 'sem e-mail' }}</span>
+                @if (e.grupos.length) {
+                  <span class="grupos"><span class="fraco">memberOf:</span> <code class="quebra">{{ e.grupos.join(', ') }}</code></span>
+                }
+              </li>
+            } @empty {
+              <li class="fraco">Nenhuma entrada (código LDAP 32 = não encontrado vira lista vazia).</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-keycloak">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-keycloak">No banco do Keycloak</h2>
+          <button type="button" class="botao botao--mini" (click)="carregarFederados()" [disabled]="ocupado()">Atualizar</button>
+        </div>
+        @if (federados(); as f) {
+          <h3 class="subtitulo">Importados ({{ f.noKeycloak.length }})</h3>
+          <ul class="lista">
+            @for (u of f.noKeycloak; track u.id) {
+              <li>
+                <strong>{{ u.usuario }}</strong>
+                <span class="fraco bloco">federationLink <code>{{ u.federacao ?? '—' }}</code> · criado {{ formatarData(u.criadoEm) }}</span>
+              </li>
+            } @empty {
+              <li class="fraco">ninguém ainda</li>
+            }
+          </ul>
+          <h3 class="subtitulo">Só no LDAP ({{ f.soNoLdap.length }})</h3>
+          <ul class="chips">
+            @for (u of f.soNoLdap; track u) {
+              <li class="chip">{{ u }}</li>
+            } @empty {
+              <li class="fraco">ninguém</li>
+            }
+          </ul>
+          <p class="painel__nota">Contado com <code>users/count</code>, que não importa ninguém.</p>
+        }
+        <div class="acoes acoes--rodape">
+          <button type="button" class="botao botao--tipo" (click)="sincronizar('COMPLETA')" [disabled]="ocupado()">Sincronizar tudo</button>
+          <button type="button" class="botao" (click)="sincronizar('ALTERADOS')" [disabled]="ocupado()">Só alterados</button>
+          <button type="button" class="botao botao--perigo" (click)="removerImportados()" [disabled]="ocupado()">Apagar cópias locais</button>
+        </div>
+        @if (sincronizacao(); as s) {
+          <dl class="metricas sync">
+            <div><dt>Adicionados</dt><dd>{{ s.adicionados }}</dd></div>
+            <div><dt>Atualizados</dt><dd>{{ s.atualizados }}</dd></div>
+            <div><dt>Removidos</dt><dd>{{ s.removidos }}</dd></div>
+            <div><dt>Falhas</dt><dd>{{ s.falhas }}</dd></div>
+          </dl>
+          @if (s.status) {
+            <p class="painel__nota">Keycloak: “{{ s.status }}”</p>
+          }
+        }
+      </section>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-senha">
+      <h2 class="painel__titulo" id="titulo-senha">Trocar a senha pelo Keycloak</h2>
+      <form class="formulario" (submit)="trocarSenha($event)" novalidate>
+        <label class="campo">
+          <span>Usuário</span>
+          <input type="text" autocomplete="off" [formField]="senhaForm.usuario" [attr.aria-invalid]="senhaForm.usuario().touched() && senhaForm.usuario().invalid()" />
+        </label>
+        <label class="campo">
+          <span>Nova senha</span>
+          <input type="text" autocomplete="off" [formField]="senhaForm.novaSenha" [attr.aria-invalid]="senhaForm.novaSenha().touched() && senhaForm.novaSenha().invalid()" />
+        </label>
+        <button type="submit" class="botao botao--perigo" [disabled]="ocupado()">Trocar senha</button>
+      </form>
+      @for (campo of [senhaForm.usuario, senhaForm.novaSenha]; track $index) {
+        @if (campo().touched()) {
+          @for (problema of campo().errors(); track problema.kind) {
+            <p class="erro-campo">{{ problema.message }}</p>
+          }
+        }
+      }
+      <p class="painel__nota">
+        O usuário precisa ter cópia no Keycloak (sincronize antes). Em <code>WRITABLE</code> a troca
+        seria gravada no diretório com a operação estendida <em>Password Modify</em>.
+      </p>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-federacao">
+    <h2 id="conceito-federacao">Conceito</h2>
+
+    <h3>LDAP em 30 segundos</h3>
+    <p>
+      Um diretório é uma árvore. Cada entrada tem um <strong>DN</strong> (nome completo), como
+      <code>uid=diego,ou=people,dc=lab,dc=local</code>. Para ler, o cliente faz <strong>BIND</strong>
+      (login no diretório) e <strong>SEARCH</strong> (base + filtro, como <code>(uid=diego)</code>). Para
+      conferir uma senha, basta tentar um BIND com o DN do usuário: código <code>0</code> é sucesso,
+      <code>49</code> é credencial inválida.
+    </p>
+
+    <h3>Como o Keycloak usa o diretório</h3>
+    <ul>
+      <li>No login, procura o usuário no LDAP e faz BIND com a senha digitada.</li>
+      <li>Com <em>importar</em> ligado, guarda uma <strong>cópia local sem senha</strong> (com <code>federationLink</code>) para papéis, sessões e atributos extras.</li>
+      <li>A cópia é criada no primeiro login, numa listagem ou numa sincronização (completa ou só alterados).</li>
+    </ul>
+
+    <h3>Modos de edição</h3>
+    <ul>
+      <li><code>READ_ONLY</code>: nada volta para o diretório; trocar senha ou e-mail no Keycloak é recusado.</li>
+      <li><code>WRITABLE</code>: mudanças são gravadas no LDAP.</li>
+      <li><code>UNSYNCED</code>: mudanças ficam só na cópia local.</li>
+    </ul>
+
+    <h3>Mappers e filtros</h3>
+    <p>
+      Mappers ligam atributos LDAP a campos do Keycloak (<code>givenName</code> → nome) e grupos LDAP a
+      grupos do realm. O lab usa dois filtros: <code>(!(uid=admin))</code> para não importar a conta
+      técnica do diretório e <code>(cn=lab-*)</code> para trazer só os grupos do lab.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O lab usa <code>ldap://</code> sem TLS dentro da rede Docker. Em produção use <code>ldaps://</code>
+      ou StartTLS: no BIND de login a senha do usuário trafega para o diretório. E a conta de bind deve ter
+      só permissão de leitura no que o Keycloak precisa.
+    </div>
+  </aside>
+</div>
