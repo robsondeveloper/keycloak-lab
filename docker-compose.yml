@@ -1,0 +1,146 @@
+# ---------------------------------------------------------------------------
+# Keycloak Lab — sobe tudo com:  docker compose up -d --build
+#
+# Portas (todas fora do padrão para não conflitar com outros containers):
+#   Keycloak    28400  (padrão seria 8080)   → console admin: http://localhost:28400/admin
+#   Backend     28280  (padrão seria 8080)   → Swagger: http://localhost:28280/q/swagger-ui
+#   Frontend    24400  (padrão seria 4200)   → http://localhost:24400
+#   PostgreSQL  25433  (padrão seria 5432)   → banco do Keycloak; dentro da rede continua 5432
+#   Mailpit UI  28025  (padrão seria 8025)   → e-mails de verificação e redefinição de senha
+#   LDAP        23890  (padrão seria 389)    → diretório LLDAP (o LLDAP usa 3890 dentro)
+#   LLDAP UI    27170  (padrão seria 17170)  → interface web e GraphQL do diretório
+#
+# Interface de gerenciamento do Keycloak (health/metrics, porta 9000): NÃO publicada.
+# As portas são publicadas apenas em 127.0.0.1 (só esta máquina acessa).
+# ---------------------------------------------------------------------------
+name: keycloak-lab
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: keycloak-lab-keycloak
+    # Modo produção. Sem --optimized: a primeira subida faz o "build" interno (lenta).
+    command: ["start"]
+    env_file: ./keycloak/keycloak.env
+    ports:
+      # Mesma porta dentro e fora: o issuer dos tokens bate dos dois lados
+      - "127.0.0.1:28400:28400"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # A imagem não tem curl/wget: usamos o /dev/tcp do bash na interface de gerenciamento (9000)
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: keycloak-lab-postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak-lab-senha
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:25433:5432"
+    volumes:
+      - postgres-dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    container_name: keycloak-lab-mailpit
+    environment:
+      # Interface web + API REST (/api/v1/...) na mesma porta dentro e fora
+      MP_UI_BIND_ADDR: 0.0.0.0:28025
+      # SMTP falso: o Keycloak envia para mailpit:1025 (só na rede interna, sem TLS nem senha)
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1025
+      # Aceita qualquer usuário/senha SMTP e guarda até 500 mensagens (descartáveis, sem volume)
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: "500"
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:28025:28025"
+    healthcheck:
+      # Binário próprio da imagem: consulta /readyz no endereço de MP_UI_BIND_ADDR
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  lldap:
+    image: lldap/lldap:v0.6.4-alpine
+    container_name: keycloak-lab-lldap
+    env_file: ./ldap/lldap.env
+    ports:
+      - "127.0.0.1:23890:3890"     # LDAP
+      - "127.0.0.1:27170:17170"    # interface web e GraphQL
+    volumes:
+      - lldap-dados:/data
+    healthcheck:
+      # Subcomando da própria imagem: testa as portas LDAP e HTTP
+      test: ["CMD", "/app/lldap", "healthcheck", "--config-file", "/data/lldap_config.toml"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: keycloak-lab-backend:latest
+    container_name: keycloak-lab-backend
+    environment:
+      # Canal de trás: o backend fala com o Keycloak pela rede interna...
+      KEYCLOAK_URL: http://keycloak:28400
+      # ...mas monta as URLs do navegador (authorize, logout) com o endereço público
+      KEYCLOAK_URL_PUBLICA: http://localhost:28400
+      # API protegida: busca as chaves (JWKS) pela rede interna e confere o issuer público
+      QUARKUS_OIDC_AUTH_SERVER_URL: http://keycloak:28400/realms/lab
+      LAB_LDAP_URL: ldap://lldap:3890
+      LAB_LLDAP_URL: http://lldap:17170
+      LAB_MAILPIT_URL: http://mailpit:28025
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:28280:28280"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      lldap:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      # A imagem JRE não tem curl/wget: usamos o /dev/tcp do bash para chamar o health check
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28280 && printf 'GET /q/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: keycloak-lab-frontend:latest
+    container_name: keycloak-lab-frontend
+    ports:
+      - "127.0.0.1:24400:24400"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-dados:
+  lldap-dados:
