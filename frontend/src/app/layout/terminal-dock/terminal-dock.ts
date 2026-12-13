@@ -28,6 +28,7 @@ const PROMPT: Record<Chamada['alvo'], string> = {
   imports: [DatePipe],
   templateUrl: './terminal-dock.html',
   styleUrl: './terminal-dock.scss',
+  host: { role: 'region', 'aria-label': 'Terminal das chamadas' },
 })
 export class TerminalDock {
   protected readonly terminal = inject(TerminalStore);

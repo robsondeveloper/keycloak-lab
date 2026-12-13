@@ -1,7 +1,8 @@
 // Tokens do Keycloak Lab.
 // Cada área do lab (sistema, realm/clients, fluxos OIDC, tokens, serviços, usuários, LDAP, MFA,
 // eventos, API) tem uma "cor de tipo" usada de forma consistente: navegação, cabeçalhos, etiquetas e
-// destaques. Todas as cores de tipo têm contraste ≥ 4,5:1 sobre branco e sobre o fundo (WCAG AA).
+// destaques. Todas as cores de tipo têm contraste ≥ 4,5:1 sobre branco, sobre o fundo e sobre
+// o próprio tom claro (color-mix até 18% com branco) que tags, badges e chips usam (WCAG AA).
 :root {
   --bg: #f3f2ef;
   --superficie: #ffffff;
@@ -23,13 +24,13 @@
   --marca: #39c5d8;
 
   --t-sistema: #334155;
-  --t-realm: #0e7490;
+  --t-realm: #0d6c86;
   --t-oidc: #1d4ed8;
   --t-token: #6d28d9;
-  --t-servico: #0f766e;
-  --t-usuario: #a15c07;
+  --t-servico: #0e6f67;
+  --t-usuario: #935406;
   --t-ldap: #3f6212;
-  --t-mfa: #be123c;
+  --t-mfa: #bc123b;
   --t-evento: #9a3412;
   --t-api: #a21caf;
   --cor-tipo: var(--t-sistema);

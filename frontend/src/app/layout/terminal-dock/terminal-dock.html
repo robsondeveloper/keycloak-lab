@@ -78,11 +78,11 @@
                 <summary>corpo / resposta</summary>
                 @if (c.corpo) {
                   <p class="corpo__rotulo">enviado</p>
-                  <pre>{{ formatarJson(c.corpo) }}</pre>
+                  <pre tabindex="0">{{ formatarJson(c.corpo) }}</pre>
                 }
                 @if (c.resposta) {
                   <p class="corpo__rotulo">recebido</p>
-                  <pre>{{ formatarJson(c.resposta) }}</pre>
+                  <pre tabindex="0">{{ formatarJson(c.resposta) }}</pre>
                 }
               </details>
             }

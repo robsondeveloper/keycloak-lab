@@ -15,6 +15,8 @@ interface GrupoNav {
   imports: [RouterLink, RouterLinkActive, TipoTag, StatusServidor],
   templateUrl: './navegacao.html',
   styleUrl: './navegacao.scss',
+  // O componente inteiro é o landmark: marca, estado do servidor, módulos e a nota do rodapé.
+  host: { role: 'navigation', 'aria-label': 'Laboratório' },
 })
 export class Navegacao {
   /** Emitido ao escolher um link (fecha o menu no celular). */

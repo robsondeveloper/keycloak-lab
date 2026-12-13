@@ -52,7 +52,7 @@
                   <td><code>{{ u.grupos.join(', ') || '—' }}</code></td>
                   <td><code>{{ u.papeisRealm.join(', ') || '—' }}</code></td>
                   <td>
-                    <button type="button" class="botao botao--mini" (click)="selecionar(u)" [attr.aria-pressed]="u.id === idSelecionado()" [attr.aria-label]="'Selecionar ' + u.usuario">
+                    <button type="button" class="botao botao--mini" (click)="selecionar(u)" [attr.aria-pressed]="u.id === idSelecionado()" [attr.aria-label]="(u.id === idSelecionado() ? 'Selecionado: ' : 'Selecionar ') + u.usuario">
                       {{ u.id === idSelecionado() ? 'Selecionado' : 'Selecionar' }}
                     </button>
                   </td>

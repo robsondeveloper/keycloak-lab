@@ -5,7 +5,7 @@
   <app-status-servidor />
 </div>
 
-<nav aria-label="Módulos do laboratório">
+<div class="modulos">
   @for (grupo of grupos; track grupo.nome) {
     <p class="grupo" [id]="'grupo-' + $index">{{ grupo.nome }}</p>
     <ul [attr.aria-labelledby]="'grupo-' + $index">
@@ -29,7 +29,7 @@
       }
     </ul>
   }
-</nav>
+</div>
 
 <p class="rodape">
   Cada link mostra a <strong>área</strong> e o <strong>endpoint</strong> do Keycloak que a página

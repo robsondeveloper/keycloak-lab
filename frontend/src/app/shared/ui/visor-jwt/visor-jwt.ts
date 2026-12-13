@@ -17,11 +17,11 @@ import { BotaoCopiar } from '../botao-copiar/botao-copiar';
       <app-botao-copiar [texto]="token()" [rotulo]="'Copiar ' + rotulo()" />
     </div>
     @if (partes(); as p) {
-      <code class="jwt" [attr.aria-label]="rotulo() + ': JWT com cabeçalho, payload e assinatura'"
+      <code class="jwt" role="region" tabindex="0" [attr.aria-label]="rotulo() + ': JWT com cabeçalho, payload e assinatura'"
         ><span class="c">{{ p.cabecalho }}</span>.<span class="p">{{ p.payload }}</span>.<span class="a">{{ p.assinatura }}</span></code
       >
     } @else {
-      <code class="jwt">{{ token() }}</code>
+      <code class="jwt" role="region" tabindex="0" [attr.aria-label]="rotulo() + ': token'">{{ token() }}</code>
     }
   `,
   styles: `
@@ -66,7 +66,7 @@ import { BotaoCopiar } from '../botao-copiar/botao-copiar';
       color: #6d28d9;
     }
     .a {
-      color: #0e7490;
+      color: #0d6c86;
     }
   `,
 })
