@@ -41,11 +41,16 @@ export class UsuariosApi {
   }
 
   entrarNoGrupo(id: string, grupoId: string) {
-    return this.http.put<Resultado<Usuario>>(this.url(id, `/grupos/${encodeURIComponent(grupoId)}`), null);
+    return this.http.put<Resultado<Usuario>>(
+      this.url(id, `/grupos/${encodeURIComponent(grupoId)}`),
+      null,
+    );
   }
 
   sairDoGrupo(id: string, grupoId: string) {
-    return this.http.delete<Resultado<Usuario>>(this.url(id, `/grupos/${encodeURIComponent(grupoId)}`));
+    return this.http.delete<Resultado<Usuario>>(
+      this.url(id, `/grupos/${encodeURIComponent(grupoId)}`),
+    );
   }
 
   darPapel(id: string, papel: string) {
@@ -53,7 +58,9 @@ export class UsuariosApi {
   }
 
   tirarPapel(id: string, papel: string) {
-    return this.http.delete<Resultado<Usuario>>(this.url(id, `/papeis/${encodeURIComponent(papel)}`));
+    return this.http.delete<Resultado<Usuario>>(
+      this.url(id, `/papeis/${encodeURIComponent(papel)}`),
+    );
   }
 
   atributos(id: string, departamento: string) {
@@ -71,6 +78,8 @@ export class UsuariosApi {
   }
 
   ligarMapperDepartamento(ligado: boolean) {
-    return this.http.put<Resultado<MapperDepartamento>>(`${this.base}/mapper-departamento`, { ligado });
+    return this.http.put<Resultado<MapperDepartamento>>(`${this.base}/mapper-departamento`, {
+      ligado,
+    });
   }
 }

@@ -1,4 +1,8 @@
-<app-pagina-cabecalho tipo="usuario" caminho="/admin/realms/lab/users" titulo="Usuários, grupos e papéis">
+<app-pagina-cabecalho
+  tipo="usuario"
+  caminho="/admin/realms/lab/users"
+  titulo="Usuários, grupos e papéis"
+>
   <p>
     Quem pode o quê é decidido aqui: papéis dados direto ao usuário ou herdados de um grupo, papéis
     compostos que trazem outros junto, e mappers que transformam atributos em claims. Tudo isso só
@@ -11,11 +15,20 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Mova <code>carla</code> para <code>/vendas</code> e gere um token: <code>vendedor</code> aparece.</li>
-        <li>Promova <code>bruno</code> a <code>gerente</code> e veja <code>vendedor</code> vir junto (papel composto).</li>
+        <li>
+          Mova <code>carla</code> para <code>/vendas</code> e gere um token:
+          <code>vendedor</code> aparece.
+        </li>
+        <li>
+          Promova <code>bruno</code> a <code>gerente</code> e veja <code>vendedor</code> vir junto
+          (papel composto).
+        </li>
         <li>Ligue o mapper de <code>departamento</code>, preencha o atributo e gere um token.</li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> o token é uma <em>foto</em> no momento da emissão. Um token já emitido continua com os papéis antigos até expirar.</p>
+      <p class="observe">
+        <strong>Observe:</strong> o token é uma <em>foto</em> no momento da emissão. Um token já
+        emitido continua com os papéis antigos até expirar.
+      </p>
     </div>
 
     <div class="mensagens" aria-live="polite">
@@ -47,12 +60,32 @@
             <tbody>
               @for (u of lista; track u.id) {
                 <tr [class.selecionado]="u.id === idSelecionado()">
-                  <td><strong>{{ u.usuario }}</strong><span class="fraco bloco">{{ u.nome ?? u.email ?? '' }}</span></td>
-                  <td><span class="badge" [class.badge--tipo]="u.origem === 'LDAP'">{{ u.origem }}</span></td>
-                  <td><code>{{ u.grupos.join(', ') || '—' }}</code></td>
-                  <td><code>{{ u.papeisRealm.join(', ') || '—' }}</code></td>
                   <td>
-                    <button type="button" class="botao botao--mini" (click)="selecionar(u)" [attr.aria-pressed]="u.id === idSelecionado()" [attr.aria-label]="(u.id === idSelecionado() ? 'Selecionado: ' : 'Selecionar ') + u.usuario">
+                    <strong>{{ u.usuario }}</strong><span class="fraco bloco">{{
+                      u.nome ?? u.email ?? ''
+                    }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge--tipo]="u.origem === 'LDAP'">{{
+                      u.origem
+                    }}</span>
+                  </td>
+                  <td>
+                    <code>{{ u.grupos.join(', ') || '—' }}</code>
+                  </td>
+                  <td>
+                    <code>{{ u.papeisRealm.join(', ') || '—' }}</code>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="botao botao--mini"
+                      (click)="selecionar(u)"
+                      [attr.aria-pressed]="u.id === idSelecionado()"
+                      [attr.aria-label]="
+                        (u.id === idSelecionado() ? 'Selecionado: ' : 'Selecionar ') + u.usuario
+                      "
+                    >
                       {{ u.id === idSelecionado() ? 'Selecionado' : 'Selecionar' }}
                     </button>
                   </td>
@@ -62,8 +95,8 @@
           </table>
         </div>
         <p class="painel__nota">
-          Usuários <code>LDAP</code> vieram do lldap: listar usuários com federação ligada já os importa
-          (veja <a routerLink="/federacao">Federação</a>).
+          Usuários <code>LDAP</code> vieram do lldap: listar usuários com federação ligada já os
+          importa (veja <a routerLink="/federacao">Federação</a>).
         </p>
       } @else if (!erro()) {
         <p class="vazio">Listando usuários…</p>
@@ -74,7 +107,9 @@
       <section class="painel" aria-labelledby="titulo-detalhe">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-detalhe">{{ u.usuario }}</h2>
-          <span class="painel__nota">{{ u.email ?? '' }} · {{ u.ativo ? 'ativo' : 'desativado' }}</span>
+          <span class="painel__nota"
+            >{{ u.email ?? '' }} · {{ u.ativo ? 'ativo' : 'desativado' }}</span
+          >
         </div>
 
         <div class="grade-2">
@@ -82,7 +117,17 @@
             <h3 class="subtitulo">Grupos</h3>
             <ul class="chips">
               @for (g of u.grupos; track g) {
-                <li class="chip">{{ g }}<button type="button" (click)="sairDoGrupo(g)" [disabled]="ocupado()" [attr.aria-label]="'Tirar ' + u.usuario + ' de ' + g">×</button></li>
+                <li class="chip">
+                  {{ g
+                  }}<button
+                    type="button"
+                    (click)="sairDoGrupo(g)"
+                    [disabled]="ocupado()"
+                    [attr.aria-label]="'Tirar ' + u.usuario + ' de ' + g"
+                  >
+                    ×
+                  </button>
+                </li>
               } @empty {
                 <li class="fraco">nenhum</li>
               }
@@ -93,18 +138,38 @@
                 <select (change)="grupoParaEntrar.set(valor($event))">
                   <option value="" [selected]="!grupoParaEntrar()">escolha…</option>
                   @for (g of gruposDisponiveis(); track g.id) {
-                    <option [value]="g.caminho">{{ g.caminho }}{{ g.papeisRealm.length ? ' (' + g.papeisRealm.join(', ') + ')' : '' }}</option>
+                    <option [value]="g.caminho">
+                      {{ g.caminho
+                      }}{{ g.papeisRealm.length ? ' (' + g.papeisRealm.join(', ') + ')' : '' }}
+                    </option>
                   }
                 </select>
               </label>
-              <button type="button" class="botao botao--tipo" (click)="entrarNoGrupo()" [disabled]="!grupoParaEntrar() || ocupado()">Colocar</button>
+              <button
+                type="button"
+                class="botao botao--tipo"
+                (click)="entrarNoGrupo()"
+                [disabled]="!grupoParaEntrar() || ocupado()"
+              >
+                Colocar
+              </button>
             </div>
           </div>
           <div>
             <h3 class="subtitulo">Papéis do realm (diretos)</h3>
             <ul class="chips">
               @for (p of u.papeisRealm; track p) {
-                <li class="chip">{{ p }}<button type="button" (click)="tirarPapel(p)" [disabled]="ocupado()" [attr.aria-label]="'Tirar o papel ' + p + ' de ' + u.usuario">×</button></li>
+                <li class="chip">
+                  {{ p
+                  }}<button
+                    type="button"
+                    (click)="tirarPapel(p)"
+                    [disabled]="ocupado()"
+                    [attr.aria-label]="'Tirar o papel ' + p + ' de ' + u.usuario"
+                  >
+                    ×
+                  </button>
+                </li>
               } @empty {
                 <li class="fraco">nenhum (só os herdados)</li>
               }
@@ -115,11 +180,20 @@
                 <select (change)="papelParaDar.set(valor($event))">
                   <option value="" [selected]="!papelParaDar()">escolha…</option>
                   @for (p of papeisDisponiveis(); track p.nome) {
-                    <option [value]="p.nome">{{ p.nome }}{{ p.composto ? ' (composto)' : '' }}</option>
+                    <option [value]="p.nome">
+                      {{ p.nome }}{{ p.composto ? ' (composto)' : '' }}
+                    </option>
                   }
                 </select>
               </label>
-              <button type="button" class="botao botao--tipo" (click)="darPapel()" [disabled]="!papelParaDar() || ocupado()">Dar</button>
+              <button
+                type="button"
+                class="botao botao--tipo"
+                (click)="darPapel()"
+                [disabled]="!papelParaDar() || ocupado()"
+              >
+                Dar
+              </button>
             </div>
           </div>
         </div>
@@ -127,9 +201,17 @@
         <div class="formulario atributo">
           <label class="campo">
             <span>Atributo <code>departamento</code></span>
-            <input type="text" autocomplete="off" [value]="departamento()" (input)="departamento.set(valor($event))" maxlength="60" />
+            <input
+              type="text"
+              autocomplete="off"
+              [value]="departamento()"
+              (input)="departamento.set(valor($event))"
+              maxlength="60"
+            />
           </label>
-          <button type="button" class="botao" (click)="salvarDepartamento()" [disabled]="ocupado()">Salvar atributo</button>
+          <button type="button" class="botao" (click)="salvarDepartamento()" [disabled]="ocupado()">
+            Salvar atributo
+          </button>
         </div>
 
         <div class="token-exemplo">
@@ -142,28 +224,62 @@
                 }
               </select>
             </label>
-            <button type="button" class="botao botao--tipo" (click)="gerarToken()" [disabled]="ocupado()">Gerar token de exemplo</button>
+            <button
+              type="button"
+              class="botao botao--tipo"
+              (click)="gerarToken()"
+              [disabled]="ocupado()"
+            >
+              Gerar token de exemplo
+            </button>
           </div>
           @if (tokenExemplo(); as t) {
             <dl class="metricas">
-              <div><dt>Papéis do realm</dt><dd class="pequeno">{{ t.papeisRealm.join(', ') || '—' }}</dd></div>
-              <div><dt>Papéis da lab-api</dt><dd class="pequeno">{{ t.papeisApi.join(', ') || '—' }}</dd></div>
-              <div><dt>aud</dt><dd class="pequeno">{{ t.audiencia.join(', ') || '—' }}</dd></div>
-              <div><dt>departamento</dt><dd class="pequeno">{{ t.departamento ?? '(sem claim)' }}</dd></div>
+              <div>
+                <dt>Papéis do realm</dt>
+                <dd class="pequeno">{{ t.papeisRealm.join(', ') || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Papéis da lab-api</dt>
+                <dd class="pequeno">{{ t.papeisApi.join(', ') || '—' }}</dd>
+              </div>
+              <div>
+                <dt>aud</dt>
+                <dd class="pequeno">{{ t.audiencia.join(', ') || '—' }}</dd>
+              </div>
+              <div>
+                <dt>departamento</dt>
+                <dd class="pequeno">{{ t.departamento ?? '(sem claim)' }}</dd>
+              </div>
             </dl>
             <details>
               <summary>Todos os claims</summary>
-              <app-tabela-claims [claims]="t.claims" [destaque]="['realm_access', 'resource_access', 'departamento']" />
+              <app-tabela-claims
+                [claims]="t.claims"
+                [destaque]="['realm_access', 'resource_access', 'departamento']"
+              />
             </details>
           }
         </div>
 
         <div class="acoes acoes--rodape">
-          <button type="button" class="botao botao--perigo" [class.botao--perigo-cheio]="confirmandoExclusao()" (click)="excluir()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo"
+            [class.botao--perigo-cheio]="confirmandoExclusao()"
+            (click)="excluir()"
+            [disabled]="ocupado()"
+          >
             {{ confirmandoExclusao() ? 'Confirmar exclusão de ' + u.usuario : 'Excluir usuário' }}
           </button>
           @if (confirmandoExclusao()) {
-            <button type="button" class="botao botao--fantasma" (click)="confirmandoExclusao.set(false)">Cancelar</button>
+            <button
+              type="button"
+              class="botao botao--fantasma"
+              (click)="confirmandoExclusao.set(false)"
+            >
+              Cancelar
+            </button>
           }
         </div>
       </section>
@@ -173,16 +289,25 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-mapper">Mapper <code>departamento</code> → claim</h2>
         @if (mapper(); as m) {
-          <span class="badge" [class.badge--ok]="m.ligado">{{ m.ligado ? 'ligado' : 'desligado' }}</span>
+          <span class="badge" [class.badge--ok]="m.ligado">{{
+            m.ligado ? 'ligado' : 'desligado'
+          }}</span>
         }
       </div>
       @if (mapper(); as m) {
         <p class="painel__nota">
-          Um protocol mapper do tipo <em>User Attribute</em> no client scope <code>{{ m.scope }}</code>
-          copia o atributo do usuário para o claim <code>{{ m.claim }}</code> do access token.
+          Um protocol mapper do tipo <em>User Attribute</em> no client scope
+          <code>{{ m.scope }}</code> copia o atributo do usuário para o claim
+          <code>{{ m.claim }}</code> do access token.
         </p>
         <div class="acoes acoes--rodape">
-          <button type="button" class="botao" [class.botao--tipo]="!m.ligado" (click)="alternarMapper()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao"
+            [class.botao--tipo]="!m.ligado"
+            (click)="alternarMapper()"
+            [disabled]="ocupado()"
+          >
             {{ m.ligado ? 'Remover o mapper' : 'Criar o mapper' }}
           </button>
         </div>
@@ -194,15 +319,30 @@
       <form class="formulario" (submit)="criar($event)" novalidate>
         <label class="campo">
           <span>Usuário</span>
-          <input type="text" autocomplete="off" [formField]="novoForm.usuario" [attr.aria-invalid]="novoForm.usuario().touched() && novoForm.usuario().invalid()" />
+          <input
+            type="text"
+            autocomplete="off"
+            [formField]="novoForm.usuario"
+            [attr.aria-invalid]="novoForm.usuario().touched() && novoForm.usuario().invalid()"
+          />
         </label>
         <label class="campo">
           <span>E-mail</span>
-          <input type="email" autocomplete="off" [formField]="novoForm.email" [attr.aria-invalid]="novoForm.email().touched() && novoForm.email().invalid()" />
+          <input
+            type="email"
+            autocomplete="off"
+            [formField]="novoForm.email"
+            [attr.aria-invalid]="novoForm.email().touched() && novoForm.email().invalid()"
+          />
         </label>
         <label class="campo">
           <span>Senha</span>
-          <input type="password" autocomplete="new-password" [formField]="novoForm.senha" [attr.aria-invalid]="novoForm.senha().touched() && novoForm.senha().invalid()" />
+          <input
+            type="password"
+            autocomplete="new-password"
+            [formField]="novoForm.senha"
+            [attr.aria-invalid]="novoForm.senha().touched() && novoForm.senha().invalid()"
+          />
         </label>
         <label class="campo">
           <span>Grupo</span>
@@ -222,7 +362,10 @@
           }
         }
       }
-      <p class="painel__nota">Política de senha do realm: 10+ caracteres, 1 dígito, diferente do usuário. O Keycloak também confere.</p>
+      <p class="painel__nota">
+        Política de senha do realm: 10+ caracteres, 1 dígito, diferente do usuário. O Keycloak
+        também confere.
+      </p>
     </section>
 
     <section class="painel" aria-labelledby="titulo-papeis">
@@ -232,7 +375,9 @@
           <h3 class="subtitulo">Grupos</h3>
           <ul class="lista">
             @for (g of grupos(); track g.id) {
-              <li><code>{{ g.caminho }}</code> → {{ g.papeisRealm.join(', ') || 'sem papéis' }}</li>
+              <li>
+                <code>{{ g.caminho }}</code> → {{ g.papeisRealm.join(', ') || 'sem papéis' }}
+              </li>
             }
           </ul>
         </div>
@@ -261,37 +406,38 @@
 
     <h3>Papéis do realm × papéis de client</h3>
     <p>
-      <strong>Papéis do realm</strong> (<code>cliente</code>, <code>vendedor</code>, <code>gerente</code>)
-      valem para todas as aplicações e vão em <code>realm_access.roles</code>. <strong>Papéis de
-      client</strong> (<code>pedidos:ler</code> na <code>lab-api</code>) são específicos de uma API e vão
-      em <code>resource_access.lab-api.roles</code>.
+      <strong>Papéis do realm</strong> (<code>cliente</code>, <code>vendedor</code>,
+      <code>gerente</code>) valem para todas as aplicações e vão em <code>realm_access.roles</code>.
+      <strong>Papéis de client</strong> (<code>pedidos:ler</code> na <code>lab-api</code>) são
+      específicos de uma API e vão em <code>resource_access.lab-api.roles</code>.
     </p>
 
     <h3>Grupos</h3>
     <p>
-      Um grupo junta pessoas e papéis: quem entra em <code>/vendas</code> herda <code>vendedor</code>. Grupos
-      podem ter subgrupos, que herdam os papéis do pai. Prefira dar papéis a grupos, não a pessoas: fica
-      fácil auditar e mudar.
+      Um grupo junta pessoas e papéis: quem entra em <code>/vendas</code> herda
+      <code>vendedor</code>. Grupos podem ter subgrupos, que herdam os papéis do pai. Prefira dar
+      papéis a grupos, não a pessoas: fica fácil auditar e mudar.
     </p>
 
     <h3>Papel composto</h3>
     <p>
-      <code>gerente</code> contém <code>vendedor</code>: quem é gerente recebe os dois no token. É assim que
-      se monta hierarquia sem repetir permissões. O <code>default-roles-lab</code> também é composto: é o
-      que todo usuário recebe.
+      <code>gerente</code> contém <code>vendedor</code>: quem é gerente recebe os dois no token. É
+      assim que se monta hierarquia sem repetir permissões. O <code>default-roles-lab</code> também
+      é composto: é o que todo usuário recebe.
     </p>
 
     <h3>Mappers e client scopes</h3>
     <p>
-      O que vai para o token é decidido por <strong>protocol mappers</strong> agrupados em client scopes.
-      Um mapper pode copiar um atributo, um papel, um valor fixo ou uma audiência. Os atributos aceitos são
-      declarados no <em>user profile</em> do realm (aqui, <code>departamento</code>).
+      O que vai para o token é decidido por <strong>protocol mappers</strong> agrupados em client
+      scopes. Um mapper pode copiar um atributo, um papel, um valor fixo ou uma audiência. Os
+      atributos aceitos são declarados no <em>user profile</em> do realm (aqui,
+      <code>departamento</code>).
     </p>
 
     <h3>O token é uma foto</h3>
     <p>
-      Mudar papéis não altera tokens já emitidos. A API só vê a mudança no próximo token (renovação ou
-      novo login). Por isso o access token é curto, e mudanças críticas pedem revogar as sessões.
+      Mudar papéis não altera tokens já emitidos. A API só vê a mudança no próximo token (renovação
+      ou novo login). Por isso o access token é curto, e mudanças críticas pedem revogar as sessões.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
@@ -299,8 +445,8 @@
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
       Cada papel e atributo no token aumenta o tamanho dele, e ele viaja em todo cabeçalho
-      <code>Authorization</code>. Coloque só o que a API usa para decidir, e nada de dados pessoais que ela
-      não precise: o JWT é legível por qualquer um.
+      <code>Authorization</code>. Coloque só o que a API usa para decidir, e nada de dados pessoais
+      que ela não precise: o JWT é legível por qualquer um.
     </div>
   </aside>
 </div>

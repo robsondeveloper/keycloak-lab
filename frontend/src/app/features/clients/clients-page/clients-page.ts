@@ -46,14 +46,20 @@ export class ClientsPage {
     params: () => this.idB(),
     stream: ({ params }) => this.api.buscar(params).pipe(map((r) => r.dados)),
   });
-  protected readonly clienteA = computed(() => (this.detalheA.hasValue() ? this.detalheA.value() : null));
-  protected readonly clienteB = computed(() => (this.detalheB.hasValue() ? this.detalheB.value() : null));
+  protected readonly clienteA = computed(() =>
+    this.detalheA.hasValue() ? this.detalheA.value() : null,
+  );
+  protected readonly clienteB = computed(() =>
+    this.detalheB.hasValue() ? this.detalheB.value() : null,
+  );
   protected readonly erroComparacao = computed(() => {
     const erro = this.detalheA.error() ?? this.detalheB.error();
     return erro ? mensagemDeErro(erro) : null;
   });
 
-  protected readonly confidenciais = computed(() => (this.clients() ?? []).filter((c) => !c.publico));
+  protected readonly confidenciais = computed(() =>
+    (this.clients() ?? []).filter((c) => !c.publico),
+  );
   protected readonly idSegredo = signal('lab-bff');
   protected readonly segredo = signal<Segredo | null>(null);
   protected readonly segredoVisivel = signal(false);
@@ -69,7 +75,11 @@ export class ClientsPage {
     const a = this.clienteA();
     const b = this.clienteB();
     if (!a || !b) return [];
-    const linha = (rotulo: string, f: (c: Cliente) => string): LinhaComparacao => ({ rotulo, a: f(a), b: f(b) });
+    const linha = (rotulo: string, f: (c: Cliente) => string): LinhaComparacao => ({
+      rotulo,
+      a: f(a),
+      b: f(b),
+    });
     const lista = (valores: string[] | null) => (valores?.length ? valores.join('\n') : '—');
     return [
       linha('Tipo', (c) => (c.publico ? 'público (sem segredo)' : 'confidencial (com segredo)')),
@@ -89,12 +99,36 @@ export class ClientsPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /admin/realms/lab/clients', cli: 'kcadm.sh get clients -r lab', descricao: 'Lista os clients (o lab filtra os lab-*).' },
-    { endpoint: 'GET /admin/realms/lab/clients?clientId=lab-bff', cli: 'kcadm.sh get clients -r lab -q clientId=lab-bff', descricao: 'Acha o id interno (UUID) a partir do clientId.' },
-    { endpoint: 'GET …/clients/{id}/default-client-scopes', cli: 'kcadm.sh get clients/{id}/default-client-scopes -r lab', descricao: 'Escopos sempre incluídos no token.' },
-    { endpoint: 'PUT /admin/realms/lab/clients/{id}', cli: "kcadm.sh update clients/{id} -r lab -s 'redirectUris=[…]'", descricao: 'Atualiza a representação inteira do client.' },
-    { endpoint: 'GET …/clients/{id}/client-secret', cli: 'kcadm.sh get clients/{id}/client-secret -r lab', descricao: 'Lê o segredo (só client confidencial).' },
-    { endpoint: 'POST …/clients/{id}/client-secret', cli: 'kcadm.sh create clients/{id}/client-secret -r lab', descricao: 'Gera um segredo novo: o antigo para de valer na hora.' },
+    {
+      endpoint: 'GET /admin/realms/lab/clients',
+      cli: 'kcadm.sh get clients -r lab',
+      descricao: 'Lista os clients (o lab filtra os lab-*).',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/clients?clientId=lab-bff',
+      cli: 'kcadm.sh get clients -r lab -q clientId=lab-bff',
+      descricao: 'Acha o id interno (UUID) a partir do clientId.',
+    },
+    {
+      endpoint: 'GET …/clients/{id}/default-client-scopes',
+      cli: 'kcadm.sh get clients/{id}/default-client-scopes -r lab',
+      descricao: 'Escopos sempre incluídos no token.',
+    },
+    {
+      endpoint: 'PUT /admin/realms/lab/clients/{id}',
+      cli: "kcadm.sh update clients/{id} -r lab -s 'redirectUris=[…]'",
+      descricao: 'Atualiza a representação inteira do client.',
+    },
+    {
+      endpoint: 'GET …/clients/{id}/client-secret',
+      cli: 'kcadm.sh get clients/{id}/client-secret -r lab',
+      descricao: 'Lê o segredo (só client confidencial).',
+    },
+    {
+      endpoint: 'POST …/clients/{id}/client-secret',
+      cli: 'kcadm.sh create clients/{id}/client-secret -r lab',
+      descricao: 'Gera um segredo novo: o antigo para de valer na hora.',
+    },
   ];
 
   constructor() {
@@ -139,7 +173,9 @@ export class ClientsPage {
   }
 
   private atualizarCliente(cliente: Cliente): void {
-    this.clients.update((lista) => (lista ?? []).map((c) => (c.clientId === cliente.clientId ? cliente : c)));
+    this.clients.update((lista) =>
+      (lista ?? []).map((c) => (c.clientId === cliente.clientId ? cliente : c)),
+    );
   }
 
   private async executar(acao: () => Promise<void>): Promise<void> {
@@ -205,7 +241,9 @@ export class ClientsPage {
       this.carregar();
       this.lerSegredo();
       this.recarregarComparacao();
-      this.aviso.set(`Preparar corrigiu ${atualizados} ${atualizados === 1 ? 'objeto' : 'objetos'} de volta ao padrão do lab.`);
+      this.aviso.set(
+        `Preparar corrigiu ${atualizados} ${atualizados === 1 ? 'objeto' : 'objetos'} de volta ao padrão do lab.`,
+      );
     });
   }
 }

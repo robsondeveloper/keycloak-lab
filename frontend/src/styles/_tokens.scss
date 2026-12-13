@@ -52,7 +52,8 @@
 
   --fonte-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
   --fonte-texto: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
-  --fonte-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --fonte-mono:
+    'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --raio: 6px;
   --raio-grande: 10px;
@@ -60,13 +61,33 @@
   --largura-nav: 276px;
 }
 
-[data-tipo='sistema'] { --cor-tipo: var(--t-sistema); }
-[data-tipo='realm'] { --cor-tipo: var(--t-realm); }
-[data-tipo='oidc'] { --cor-tipo: var(--t-oidc); }
-[data-tipo='token'] { --cor-tipo: var(--t-token); }
-[data-tipo='servico'] { --cor-tipo: var(--t-servico); }
-[data-tipo='usuario'] { --cor-tipo: var(--t-usuario); }
-[data-tipo='ldap'] { --cor-tipo: var(--t-ldap); }
-[data-tipo='mfa'] { --cor-tipo: var(--t-mfa); }
-[data-tipo='evento'] { --cor-tipo: var(--t-evento); }
-[data-tipo='api'] { --cor-tipo: var(--t-api); }
+[data-tipo='sistema'] {
+  --cor-tipo: var(--t-sistema);
+}
+[data-tipo='realm'] {
+  --cor-tipo: var(--t-realm);
+}
+[data-tipo='oidc'] {
+  --cor-tipo: var(--t-oidc);
+}
+[data-tipo='token'] {
+  --cor-tipo: var(--t-token);
+}
+[data-tipo='servico'] {
+  --cor-tipo: var(--t-servico);
+}
+[data-tipo='usuario'] {
+  --cor-tipo: var(--t-usuario);
+}
+[data-tipo='ldap'] {
+  --cor-tipo: var(--t-ldap);
+}
+[data-tipo='mfa'] {
+  --cor-tipo: var(--t-mfa);
+}
+[data-tipo='evento'] {
+  --cor-tipo: var(--t-evento);
+}
+[data-tipo='api'] {
+  --cor-tipo: var(--t-api);
+}

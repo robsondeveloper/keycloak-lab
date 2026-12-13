@@ -30,6 +30,9 @@ export class ServicosApi {
   }
 
   trocar(subjectToken: string, audiencia: string) {
-    return this.http.post<Resultado<TokenTrocado>>('/v1/servicos/troca', { subjectToken, audiencia });
+    return this.http.post<Resultado<TokenTrocado>>('/v1/servicos/troca', {
+      subjectToken,
+      audiencia,
+    });
   }
 }

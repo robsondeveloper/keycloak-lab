@@ -1,8 +1,12 @@
-<app-pagina-cabecalho tipo="servico" caminho="grant_type=client_credentials" titulo="Serviço a serviço">
+<app-pagina-cabecalho
+  tipo="servico"
+  caminho="grant_type=client_credentials"
+  titulo="Serviço a serviço"
+>
   <p>
     Nem toda chamada tem uma pessoa por trás. O <code>lab-servico</code> pede um token em nome dele
-    mesmo (<em>client credentials</em>) e chama a API da loja, que decide pelo token: quem é, para quem o
-    token foi feito (<code>aud</code>) e quais papéis ele traz.
+    mesmo (<em>client credentials</em>) e chama a API da loja, que decide pelo token: quem é, para
+    quem o token foi feito (<code>aud</code>) e quais papéis ele traz.
   </p>
 </app-pagina-cabecalho>
 
@@ -11,11 +15,23 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Na matriz, chame <code>GET pedidos</code> sem token (401), com o token do serviço (200) e <code>POST pedidos</code> (403).</li>
-        <li>Desligue o audience mapper, obtenha um token novo do serviço e veja o Quarkus recusar por <code>aud</code>.</li>
-        <li>Faça login como <code>ana</code> com o <code>lab-bff</code> no <a routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff' }">módulo 3</a> e troque o token dela por um token para <code>lab-api</code>.</li>
+        <li>
+          Na matriz, chame <code>GET pedidos</code> sem token (401), com o token do serviço (200) e
+          <code>POST pedidos</code> (403).
+        </li>
+        <li>
+          Desligue o audience mapper, obtenha um token novo do serviço e veja o Quarkus recusar por
+          <code>aud</code>.
+        </li>
+        <li>
+          Faça login como <code>ana</code> com o <code>lab-bff</code> no
+          <a routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff' }">módulo 3</a> e troque
+          o token dela por um token para <code>lab-api</code>.
+        </li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> 401 é “não sei quem é você”; 403 é “sei, mas não pode”.</p>
+      <p class="observe">
+        <strong>Observe:</strong> 401 é “não sei quem é você”; 403 é “sei, mas não pode”.
+      </p>
     </div>
 
     <div class="mensagens" aria-live="polite">
@@ -30,24 +46,47 @@
     <section class="painel" aria-labelledby="titulo-token-servico">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-token-servico">Token do <code>lab-servico</code></h2>
-        <button type="button" class="botao botao--tipo" (click)="obterToken()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--tipo"
+          (click)="obterToken()"
+          [disabled]="ocupado()"
+        >
           {{ tokenServico() ? 'Obter outro token' : 'Obter token (client credentials)' }}
         </button>
       </div>
       @if (tokenServico(); as t) {
         <app-visor-jwt [token]="t.accessToken" rotulo="access token do serviço" />
         <dl class="metricas">
-          <div><dt>aud</dt><dd class="pequeno">{{ t.audiencia.length ? t.audiencia.join(', ') : '(vazio)' }}</dd></div>
-          <div><dt>azp</dt><dd class="pequeno">{{ t.emitidoPara ?? '—' }}</dd></div>
-          <div><dt>Papéis da API</dt><dd class="pequeno">{{ t.papeisApi.join(', ') || '—' }}</dd></div>
-          <div><dt>Expira em</dt><dd>{{ t.expiraEmSegundos ?? '—' }} s</dd></div>
+          <div>
+            <dt>aud</dt>
+            <dd class="pequeno">{{ t.audiencia.length ? t.audiencia.join(', ') : '(vazio)' }}</dd>
+          </div>
+          <div>
+            <dt>azp</dt>
+            <dd class="pequeno">{{ t.emitidoPara ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Papéis da API</dt>
+            <dd class="pequeno">{{ t.papeisApi.join(', ') || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Expira em</dt>
+            <dd>{{ t.expiraEmSegundos ?? '—' }} s</dd>
+          </div>
         </dl>
         <details>
           <summary>Claims</summary>
-          <app-tabela-claims [claims]="t.claims" [destaque]="['aud', 'azp', 'resource_access', 'client_id']" />
+          <app-tabela-claims
+            [claims]="t.claims"
+            [destaque]="['aud', 'azp', 'resource_access', 'client_id']"
+          />
         </details>
       } @else {
-        <p class="painel__nota">Sem usuário e sem navegador: só <code>client_id</code> + <code>client_secret</code> no token endpoint. Não vem refresh token nem ID token.</p>
+        <p class="painel__nota">
+          Sem usuário e sem navegador: só <code>client_id</code> + <code>client_secret</code> no
+          token endpoint. Não vem refresh token nem ID token.
+        </p>
       }
     </section>
 
@@ -62,7 +101,9 @@
             <tr>
               <th scope="col">Token</th>
               @for (op of operacoes; track op.chave) {
-                <th scope="col"><code>{{ op.chave }}</code><span class="papeis">{{ op.papeis }}</span></th>
+                <th scope="col">
+                  <code>{{ op.chave }}</code><span class="papeis">{{ op.papeis }}</span>
+                </th>
               }
             </tr>
           </thead>
@@ -76,11 +117,35 @@
                 @for (op of operacoes; track op.chave) {
                   <td>
                     @if (celulas()[chave(linha.origem, op)]; as c) {
-                      <button type="button" class="celula" [class.celula--ativa]="selecionada() === chave(linha.origem, op)" (click)="chamar(linha, op)" [disabled]="ocupado()" [attr.aria-label]="op.chave + ' com ' + linha.rotulo + ': ' + c.chamada.status + ', chamar de novo'">
-                        <span class="status-http" [attr.data-faixa]="faixaStatus(c.chamada.status)">{{ c.chamada.status }}</span>
+                      <button
+                        type="button"
+                        class="celula"
+                        [class.celula--ativa]="selecionada() === chave(linha.origem, op)"
+                        (click)="chamar(linha, op)"
+                        [disabled]="ocupado()"
+                        [attr.aria-label]="
+                          op.chave +
+                          ' com ' +
+                          linha.rotulo +
+                          ': ' +
+                          c.chamada.status +
+                          ', chamar de novo'
+                        "
+                      >
+                        <span
+                          class="status-http"
+                          [attr.data-faixa]="faixaStatus(c.chamada.status)"
+                          >{{ c.chamada.status }}</span
+                        >
                       </button>
                     } @else {
-                      <button type="button" class="celula celula--vazia" (click)="chamar(linha, op)" [disabled]="!linha.disponivel || ocupado()" [attr.aria-label]="'Chamar ' + op.chave + ' com ' + linha.rotulo">
+                      <button
+                        type="button"
+                        class="celula celula--vazia"
+                        (click)="chamar(linha, op)"
+                        [disabled]="!linha.disponivel || ocupado()"
+                        [attr.aria-label]="'Chamar ' + op.chave + ' com ' + linha.rotulo"
+                      >
                         chamar
                       </button>
                     }
@@ -94,13 +159,20 @@
 
       @if (celulaSelecionada(); as c) {
         <div class="resultado" aria-live="polite">
-          <p class="resultado__rotulo">{{ c.chamada.metodo }} /v1/protegido/{{ c.chamada.recurso }}</p>
+          <p class="resultado__rotulo">
+            {{ c.chamada.metodo }} /v1/protegido/{{ c.chamada.recurso }}
+          </p>
           <p>
-            <span class="status-http" [attr.data-faixa]="faixaStatus(c.chamada.status)">{{ c.chamada.status }}</span>
+            <span class="status-http" [attr.data-faixa]="faixaStatus(c.chamada.status)">{{
+              c.chamada.status
+            }}</span>
             {{ significado(c.chamada.status) }}
           </p>
           @if (c.chamada.wwwAuthenticate) {
-            <p class="www"><span class="fraco">WWW-Authenticate:</span> <code>{{ c.chamada.wwwAuthenticate }}</code></p>
+            <p class="www">
+              <span class="fraco">WWW-Authenticate:</span>
+              <code>{{ c.chamada.wwwAuthenticate }}</code>
+            </p>
           }
           @if (c.chamada.corpo) {
             <app-visor-json [valor]="c.chamada.corpo" rotulo="Resposta da API" [aberto]="true" />
@@ -113,7 +185,9 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-audiencia">Audience mapper</h2>
         @if (audiencia(); as a) {
-          <span class="badge" [class.badge--ok]="a.ligada" [class.badge--alerta]="!a.ligada">{{ a.ligada ? 'ligado' : 'desligado' }}</span>
+          <span class="badge" [class.badge--ok]="a.ligada" [class.badge--alerta]="!a.ligada">{{
+            a.ligada ? 'ligado' : 'desligado'
+          }}</span>
         }
       </div>
       @if (audiencia(); as a) {
@@ -123,11 +197,24 @@
           (<code>quarkus.oidc.token.audience=lab-api</code>).
         </p>
         <div class="acoes acoes--rodape">
-          <button type="button" class="botao" [class.botao--perigo]="a.ligada" (click)="alternarAudiencia()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao"
+            [class.botao--perigo]="a.ligada"
+            (click)="alternarAudiencia()"
+            [disabled]="ocupado()"
+          >
             {{ a.ligada ? 'Desligar (remover o mapper)' : 'Ligar de novo' }}
           </button>
           @if (!a.ligada) {
-            <button type="button" class="botao botao--tipo" (click)="obterToken()" [disabled]="ocupado()">Obter token novo do serviço</button>
+            <button
+              type="button"
+              class="botao botao--tipo"
+              (click)="obterToken()"
+              [disabled]="ocupado()"
+            >
+              Obter token novo do serviço
+            </button>
           }
         </div>
       }
@@ -142,22 +229,33 @@
         <label class="campo">
           <span>subject_token</span>
           <select (change)="escolherOrigemTroca($event)">
-            <option value="login" [selected]="origemTroca() === 'login'">token do último login</option>
-            <option value="servico" [selected]="origemTroca() === 'servico'">token do serviço (vai falhar)</option>
+            <option value="login" [selected]="origemTroca() === 'login'">
+              token do último login
+            </option>
+            <option value="servico" [selected]="origemTroca() === 'servico'">
+              token do serviço (vai falhar)
+            </option>
           </select>
         </label>
         <label class="campo">
           <span>audience</span>
-          <input type="text" [value]="audienciaTroca()" (input)="editarAudienciaTroca($event)" autocomplete="off" />
+          <input
+            type="text"
+            [value]="audienciaTroca()"
+            (input)="editarAudienciaTroca($event)"
+            autocomplete="off"
+          />
         </label>
-        <button type="button" class="botao botao--tipo" (click)="trocar()" [disabled]="ocupado()">Trocar</button>
+        <button type="button" class="botao botao--tipo" (click)="trocar()" [disabled]="ocupado()">
+          Trocar
+        </button>
       </div>
       @if (tokensLab.atual(); as g) {
         @if (g.client !== 'lab-bff' && origemTroca() === 'login') {
           <p class="aviso-msg">
-            O último login foi com <code>{{ g.client }}</code>. O Keycloak só troca tokens emitidos para quem
-            pede a troca (o <code>lab-bff</code>): espere um 403. Para dar certo, logue com o
-            <a routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff' }">lab-bff</a>.
+            O último login foi com <code>{{ g.client }}</code>. O Keycloak só troca tokens emitidos
+            para quem pede a troca (o <code>lab-bff</code>): espere um 403. Para dar certo, logue
+            com o <a routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff' }">lab-bff</a>.
           </p>
         }
       }
@@ -165,9 +263,18 @@
         <div class="resultado">
           <app-visor-jwt [token]="t.accessToken" rotulo="token trocado" />
           <dl class="pares">
-            <dt>aud</dt><dd><code>{{ t.audiencia.join(', ') }}</code></dd>
-            <dt>azp</dt><dd><code>{{ t.emitidoPara ?? '—' }}</code></dd>
-            <dt>issued_token_type</dt><dd><code>{{ t.tipoEmitido ?? '—' }}</code></dd>
+            <dt>aud</dt>
+            <dd>
+              <code>{{ t.audiencia.join(', ') }}</code>
+            </dd>
+            <dt>azp</dt>
+            <dd>
+              <code>{{ t.emitidoPara ?? '—' }}</code>
+            </dd>
+            <dt>issued_token_type</dt>
+            <dd>
+              <code>{{ t.tipoEmitido ?? '—' }}</code>
+            </dd>
           </dl>
           <details>
             <summary>Claims</summary>
@@ -183,22 +290,30 @@
 
     <h3>Client credentials</h3>
     <p>
-      A aplicação se autentica com o próprio segredo e recebe um token da sua <strong>conta de
-      serviço</strong> (<code>service-account-lab-servico</code>), um usuário técnico com papéis próprios. É
-      o fluxo de jobs, integrações e microsserviços. Não há refresh token: quando expira, pede outro.
+      A aplicação se autentica com o próprio segredo e recebe um token da sua
+      <strong>conta de serviço</strong> (<code>service-account-lab-servico</code>), um usuário
+      técnico com papéis próprios. É o fluxo de jobs, integrações e microsserviços. Não há refresh
+      token: quando expira, pede outro.
     </p>
 
     <h3>Audiência (<code>aud</code>)</h3>
     <p>
       Um token de outro sistema do mesmo realm também tem assinatura válida. O <code>aud</code> diz
-      <em>para quem</em> ele foi feito, e a API deve recusar tudo que não for para ela. No Keycloak, o
-      <code>aud</code> vem de mappers (<em>Audience</em>) em client scopes.
+      <em>para quem</em> ele foi feito, e a API deve recusar tudo que não for para ela. No Keycloak,
+      o <code>aud</code> vem de mappers (<em>Audience</em>) em client scopes.
     </p>
 
     <h3>401 × 403</h3>
     <ul>
-      <li><strong>401 Unauthorized</strong>: falta token, ou ele é inválido (assinatura, <code>iss</code>, <code>aud</code>, expirado). O cabeçalho <code>WWW-Authenticate: Bearer</code> diz como se autenticar.</li>
-      <li><strong>403 Forbidden</strong>: o token é válido, mas não traz o papel exigido. Pedir outro token do mesmo jeito não adianta.</li>
+      <li>
+        <strong>401 Unauthorized</strong>: falta token, ou ele é inválido (assinatura,
+        <code>iss</code>, <code>aud</code>, expirado). O cabeçalho
+        <code>WWW-Authenticate: Bearer</code> diz como se autenticar.
+      </li>
+      <li>
+        <strong>403 Forbidden</strong>: o token é válido, mas não traz o papel exigido. Pedir outro
+        token do mesmo jeito não adianta.
+      </li>
     </ul>
 
     <h3>Papéis no token</h3>
@@ -210,20 +325,20 @@
 
     <h3>Token exchange (RFC 8693)</h3>
     <p>
-      Um serviço que recebeu o token de um usuário pode trocá-lo por outro para chamar uma API seguinte,
-      sem pedir a senha de novo. No Keycloak 26 o <em>Standard Token Exchange</em> é ligado por client
-      (<code>standard.token.exchange.enabled</code>) e só <strong>restringe</strong>: o token de origem
-      precisa ter sido emitido para quem pede (ou tê-lo no <code>aud</code>), e a audiência pedida precisa
-      estar entre as disponíveis.
+      Um serviço que recebeu o token de um usuário pode trocá-lo por outro para chamar uma API
+      seguinte, sem pedir a senha de novo. No Keycloak 26 o <em>Standard Token Exchange</em> é
+      ligado por client (<code>standard.token.exchange.enabled</code>) e só
+      <strong>restringe</strong>: o token de origem precisa ter sido emitido para quem pede (ou
+      tê-lo no <code>aud</code>), e a audiência pedida precisa estar entre as disponíveis.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      Uma API que não confere <code>aud</code> aceita qualquer token do realm, inclusive o de um app de
-      terceiros onde o usuário logou. E segredo de client credentials num repositório é acesso permanente
-      à conta de serviço: guarde num cofre e prefira <code>private_key_jwt</code>.
+      Uma API que não confere <code>aud</code> aceita qualquer token do realm, inclusive o de um app
+      de terceiros onde o usuário logou. E segredo de client credentials num repositório é acesso
+      permanente à conta de serviço: guarde num cofre e prefira <code>private_key_jwt</code>.
     </div>
   </aside>
 </div>

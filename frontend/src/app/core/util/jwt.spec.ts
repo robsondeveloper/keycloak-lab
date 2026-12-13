@@ -15,7 +15,12 @@ function jwt(cabecalho: object, payload: object, assinatura = 'assinatura-qualqu
 describe('jwt', () => {
   const token = jwt(
     { alg: 'RS256', typ: 'JWT', kid: 'k1' },
-    { sub: '123', preferred_username: 'carla', realm_access: { roles: ['cliente'] }, nome: 'Conceição' },
+    {
+      sub: '123',
+      preferred_username: 'carla',
+      realm_access: { roles: ['cliente'] },
+      nome: 'Conceição',
+    },
   );
 
   it('separa as três partes e recusa o que não é JWS compacto', () => {
@@ -50,7 +55,10 @@ describe('jwt', () => {
     expect(partesAdulteradas?.payload).not.toBe(partesOriginais?.payload);
     const payload = payloadJwt(adulterado);
     expect(payload?.['preferred_username']).toBe('mallory');
-    expect((payload?.['realm_access'] as { roles: string[] }).roles).toEqual(['cliente', 'gerente']);
+    expect((payload?.['realm_access'] as { roles: string[] }).roles).toEqual([
+      'cliente',
+      'gerente',
+    ]);
     expect(adulterarJwt('lixo')).toBeNull();
   });
 

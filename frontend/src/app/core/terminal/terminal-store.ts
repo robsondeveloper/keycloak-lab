@@ -17,7 +17,14 @@ export interface EntradaTerminal {
 const LIMITE_ENTRADAS = 150;
 
 /** Ordem fixa dos alvos no resumo do dock. */
-export const ALVOS: readonly AlvoChamada[] = ['KEYCLOAK', 'LDAP', 'LLDAP', 'MAILPIT', 'API', 'NAVEGADOR'];
+export const ALVOS: readonly AlvoChamada[] = [
+  'KEYCLOAK',
+  'LDAP',
+  'LLDAP',
+  'MAILPIT',
+  'API',
+  'NAVEGADOR',
+];
 
 export interface TotalAlvo {
   alvo: AlvoChamada;
@@ -43,7 +50,10 @@ export class TerminalStore {
         contagem.set(chamada.alvo, (contagem.get(chamada.alvo) ?? 0) + 1);
       }
     }
-    return ALVOS.filter((alvo) => contagem.has(alvo)).map((alvo) => ({ alvo, total: contagem.get(alvo) ?? 0 }));
+    return ALVOS.filter((alvo) => contagem.has(alvo)).map((alvo) => ({
+      alvo,
+      total: contagem.get(alvo) ?? 0,
+    }));
   });
 
   registrar(entrada: Omit<EntradaTerminal, 'id' | 'hora'>): void {

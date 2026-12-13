@@ -4,7 +4,11 @@ import { TabelaClaims } from './tabela-claims';
 describe('TabelaClaims', () => {
   it('mostra valor, data legível e significado de cada claim, destacando os pedidos', async () => {
     const fixture = TestBed.createComponent(TabelaClaims);
-    fixture.componentRef.setInput('claims', { aud: ['lab-api'], exp: 1797000000, claim_proprio: 'x' });
+    fixture.componentRef.setInput('claims', {
+      aud: ['lab-api'],
+      exp: 1797000000,
+      claim_proprio: 'x',
+    });
     fixture.componentRef.setInput('destaque', ['aud']);
     await fixture.whenStable();
     const linhas = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');

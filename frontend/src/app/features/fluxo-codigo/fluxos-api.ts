@@ -11,7 +11,9 @@ export class FluxosApi {
   }
 
   consultar(state: string) {
-    return this.http.get<Resultado<ResultadoFluxo>>(`/v1/fluxos/codigo/${encodeURIComponent(state)}`);
+    return this.http.get<Resultado<ResultadoFluxo>>(
+      `/v1/fluxos/codigo/${encodeURIComponent(state)}`,
+    );
   }
 
   repetir(state: string) {

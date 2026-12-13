@@ -39,11 +39,15 @@ export class AutenticacaoApi {
   }
 
   forcaBruta(usuario: string) {
-    return this.http.get<Resultado<ForcaBruta>>(`${this.base}/forca-bruta/${encodeURIComponent(usuario)}`);
+    return this.http.get<Resultado<ForcaBruta>>(
+      `${this.base}/forca-bruta/${encodeURIComponent(usuario)}`,
+    );
   }
 
   desbloquear(usuario: string) {
-    return this.http.delete<Resultado<ForcaBruta>>(`${this.base}/forca-bruta/${encodeURIComponent(usuario)}`);
+    return this.http.delete<Resultado<ForcaBruta>>(
+      `${this.base}/forca-bruta/${encodeURIComponent(usuario)}`,
+    );
   }
 
   acoesRequeridas() {
@@ -58,7 +62,9 @@ export class AutenticacaoApi {
   }
 
   seguranca(usuario: string) {
-    return this.http.get<Resultado<SegurancaUsuario>>(`${this.base}/usuarios/${encodeURIComponent(usuario)}`);
+    return this.http.get<Resultado<SegurancaUsuario>>(
+      `${this.base}/usuarios/${encodeURIComponent(usuario)}`,
+    );
   }
 
   definirAcoes(usuario: string, acoes: string[]) {

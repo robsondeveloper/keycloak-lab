@@ -7,7 +7,9 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
     <button type="button" class="botao botao--mini" (click)="copiar()" [attr.aria-label]="rotulo()">
       {{ copiado() ? 'Copiado!' : 'Copiar' }}
     </button>
-    <span class="sr-only" aria-live="polite">{{ copiado() ? 'Copiado para a área de transferência' : '' }}</span>
+    <span class="sr-only" aria-live="polite">{{
+      copiado() ? 'Copiado para a área de transferência' : ''
+    }}</span>
   `,
   host: { class: 'botao-copiar' },
   styles: `

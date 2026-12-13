@@ -10,7 +10,8 @@
     Terminal
   </button>
   <span class="resumo">
-    {{ terminal.entradas().length }} {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} à API
+    {{ terminal.entradas().length }}
+    {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} à API
     @for (t of terminal.totaisPorAlvo(); track t.alvo) {
       · <span class="total" [attr.data-alvo]="t.alvo">{{ t.alvo }} {{ t.total }}</span>
     }
@@ -36,12 +37,22 @@
             class="expandir"
             (click)="alternarEntrada(e.id)"
             [attr.aria-expanded]="!recolhidas().has(e.id)"
-            [attr.aria-label]="(recolhidas().has(e.id) ? 'Mostrar' : 'Esconder') + ' as chamadas de ' + e.metodo + ' ' + e.url"
+            [attr.aria-label]="
+              (recolhidas().has(e.id) ? 'Mostrar' : 'Esconder') +
+              ' as chamadas de ' +
+              e.metodo +
+              ' ' +
+              e.url
+            "
             [disabled]="!e.chamadas.length"
           >
-            <span class="seta" [class.seta--fechada]="recolhidas().has(e.id)" aria-hidden="true">▾</span>
+            <span class="seta" [class.seta--fechada]="recolhidas().has(e.id)" aria-hidden="true"
+              >▾</span
+            >
           </button>
-          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{ e.hora | date: 'HH:mm:ss' }}</time>
+          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{
+            e.hora | date: 'HH:mm:ss'
+          }}</time>
           <span class="metodo">{{ e.metodo }}</span>
           <span class="url">{{ e.url }}</span>
           <span [class]="classeStatus(e.status)">{{ e.status ?? 'ERRO' }}</span>
@@ -52,42 +63,52 @@
               [style.width.%]="larguraLatencia(e.duracaoMs)"
             ></span>
           </span>
-          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{ formatarDuracao(e.duracaoMs) }}</span>
+          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{
+            formatarDuracao(e.duracaoMs)
+          }}</span>
         </div>
 
         @if (!recolhidas().has(e.id)) {
-        @for (c of e.chamadas; track $index) {
-          <div class="chamada" [attr.data-alvo]="c.alvo">
-            <div class="cmd cmd--copiavel">
-              <span class="cmd__texto"><span class="prompt" aria-hidden="true">{{ prompt(c) }}</span>{{ c.cli }}</span>
-              <button type="button" class="copiar" (click)="copiarCli(c, e.id + '-' + $index)" [attr.aria-label]="'Copiar a CLI: ' + c.cli">
-                {{ copiada() === e.id + '-' + $index ? 'copiado' : 'copiar' }}
-              </button>
-            </div>
-            <div class="http">
-              {{ detalhe(c) }}
-              @for (cab of c.cabecalhos; track cab) {
-                <span class="cab">{{ cab }}</span>
+          @for (c of e.chamadas; track $index) {
+            <div class="chamada" [attr.data-alvo]="c.alvo">
+              <div class="cmd cmd--copiavel">
+                <span class="cmd__texto"
+                  ><span class="prompt" aria-hidden="true">{{ prompt(c) }}</span
+                  >{{ c.cli }}</span
+                >
+                <button
+                  type="button"
+                  class="copiar"
+                  (click)="copiarCli(c, e.id + '-' + $index)"
+                  [attr.aria-label]="'Copiar a CLI: ' + c.cli"
+                >
+                  {{ copiada() === e.id + '-' + $index ? 'copiado' : 'copiar' }}
+                </button>
+              </div>
+              <div class="http">
+                {{ detalhe(c) }}
+                @for (cab of c.cabecalhos; track cab) {
+                  <span class="cab">{{ cab }}</span>
+                }
+              </div>
+              @if (c.erro) {
+                <div class="cmd cmd--erro">(erro) {{ c.erro }}</div>
+              }
+              @if (c.corpo || c.resposta) {
+                <details class="corpo">
+                  <summary>corpo / resposta</summary>
+                  @if (c.corpo) {
+                    <p class="corpo__rotulo">enviado</p>
+                    <pre tabindex="0">{{ formatarJson(c.corpo) }}</pre>
+                  }
+                  @if (c.resposta) {
+                    <p class="corpo__rotulo">recebido</p>
+                    <pre tabindex="0">{{ formatarJson(c.resposta) }}</pre>
+                  }
+                </details>
               }
             </div>
-            @if (c.erro) {
-              <div class="cmd cmd--erro">(erro) {{ c.erro }}</div>
-            }
-            @if (c.corpo || c.resposta) {
-              <details class="corpo">
-                <summary>corpo / resposta</summary>
-                @if (c.corpo) {
-                  <p class="corpo__rotulo">enviado</p>
-                  <pre tabindex="0">{{ formatarJson(c.corpo) }}</pre>
-                }
-                @if (c.resposta) {
-                  <p class="corpo__rotulo">recebido</p>
-                  <pre tabindex="0">{{ formatarJson(c.resposta) }}</pre>
-                }
-              </details>
-            }
-          </div>
-        }
+          }
         }
 
         @if (e.erro && !e.chamadas.length) {

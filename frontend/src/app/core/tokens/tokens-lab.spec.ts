@@ -10,7 +10,15 @@ describe('TokensLab', () => {
       origem: 'Authorization Code (lab-bff)',
       client: 'lab-bff',
       usuario: 'ana',
-      tokens: { accessToken: 'a.b.c', idToken: null, refreshToken: null, tipo: 'Bearer', expiraEmSegundos: 300, refreshExpiraEmSegundos: null, escopo: 'openid' },
+      tokens: {
+        accessToken: 'a.b.c',
+        idToken: null,
+        refreshToken: null,
+        tipo: 'Bearer',
+        expiraEmSegundos: 300,
+        refreshExpiraEmSegundos: null,
+        escopo: 'openid',
+      },
     });
     expect(lab.accessToken()).toBe('a.b.c');
     expect(lab.atual()?.obtidosEm).toMatch(/^\d{4}-\d{2}-\d{2}T/);

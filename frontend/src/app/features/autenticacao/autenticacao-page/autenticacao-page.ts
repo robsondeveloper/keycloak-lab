@@ -69,16 +69,43 @@ export class AutenticacaoPage {
   protected readonly ocupado = signal(false);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'PUT /admin/realms/lab/users/{id}/execute-actions-email', cli: 'kcadm.sh update users/{id}/execute-actions-email -r lab -b \'["UPDATE_PASSWORD"]\'', descricao: 'Envia um e-mail com link (action token) para a pessoa cumprir as ações.' },
-    { endpoint: 'GET /api/v1/messages (Mailpit)', cli: 'curl -s http://localhost:28025/api/v1/messages', descricao: 'O Mailpit captura todo e-mail do lab; o backend lê a mensagem pela API dele.' },
-    { endpoint: 'GET …/attack-detection/brute-force/users/{id}', cli: 'kcadm.sh get attack-detection/brute-force/users/{id} -r lab', descricao: 'Falhas de login, último IP e se o usuário está bloqueado.' },
-    { endpoint: 'DELETE …/attack-detection/brute-force/users/{id}', cli: 'kcadm.sh delete attack-detection/brute-force/users/{id} -r lab', descricao: 'Desbloqueia antes do tempo.' },
-    { endpoint: 'PUT …/authentication/required-actions/{alias}', cli: 'kcadm.sh update authentication/required-actions/CONFIGURE_TOTP -r lab -s enabled=true', descricao: 'Liga/desliga uma required action ou a torna padrão para novos usuários.' },
-    { endpoint: 'GET …/authentication/flows/{alias}/executions', cli: 'kcadm.sh get authentication/flows/lab-navegador-step-up/executions -r lab', descricao: 'Os passos do fluxo de autenticação (o de step-up, aqui).' },
+    {
+      endpoint: 'PUT /admin/realms/lab/users/{id}/execute-actions-email',
+      cli: 'kcadm.sh update users/{id}/execute-actions-email -r lab -b \'["UPDATE_PASSWORD"]\'',
+      descricao: 'Envia um e-mail com link (action token) para a pessoa cumprir as ações.',
+    },
+    {
+      endpoint: 'GET /api/v1/messages (Mailpit)',
+      cli: 'curl -s http://localhost:28025/api/v1/messages',
+      descricao: 'O Mailpit captura todo e-mail do lab; o backend lê a mensagem pela API dele.',
+    },
+    {
+      endpoint: 'GET …/attack-detection/brute-force/users/{id}',
+      cli: 'kcadm.sh get attack-detection/brute-force/users/{id} -r lab',
+      descricao: 'Falhas de login, último IP e se o usuário está bloqueado.',
+    },
+    {
+      endpoint: 'DELETE …/attack-detection/brute-force/users/{id}',
+      cli: 'kcadm.sh delete attack-detection/brute-force/users/{id} -r lab',
+      descricao: 'Desbloqueia antes do tempo.',
+    },
+    {
+      endpoint: 'PUT …/authentication/required-actions/{alias}',
+      cli: 'kcadm.sh update authentication/required-actions/CONFIGURE_TOTP -r lab -s enabled=true',
+      descricao: 'Liga/desliga uma required action ou a torna padrão para novos usuários.',
+    },
+    {
+      endpoint: 'GET …/authentication/flows/{alias}/executions',
+      cli: 'kcadm.sh get authentication/flows/lab-navegador-step-up/executions -r lab',
+      descricao: 'Os passos do fluxo de autenticação (o de step-up, aqui).',
+    },
   ];
 
   constructor() {
-    this.api.acoesRequeridas().subscribe({ next: (r) => this.acoes.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.acoesRequeridas().subscribe({
+      next: (r) => this.acoes.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
     this.api.stepUp().subscribe({ next: (r) => this.stepUp.set(r.dados), error: () => undefined });
     this.carregarEmails();
     this.consultarBloqueio();
@@ -105,7 +132,9 @@ export class AutenticacaoPage {
   protected alternar(lista: 'email' | 'pendentes', alias: string, evento: Event): void {
     const marcado = (evento.target as HTMLInputElement).checked;
     const alvo = lista === 'email' ? this.acoesEmail : this.acoesPendentes;
-    alvo.update((atual) => (marcado ? [...new Set([...atual, alias])] : atual.filter((a) => a !== alias)));
+    alvo.update((atual) =>
+      marcado ? [...new Set([...atual, alias])] : atual.filter((a) => a !== alias),
+    );
   }
 
   // ---------- E-mail de ações ----------
@@ -125,7 +154,10 @@ export class AutenticacaoPage {
 
   // ---------- Caixa ----------
   protected carregarEmails(): void {
-    this.api.emails().subscribe({ next: (r) => this.emails.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.emails().subscribe({
+      next: (r) => this.emails.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected abrirEmail(id: string): void {
@@ -155,7 +187,9 @@ export class AutenticacaoPage {
 
   protected salvarPendentes(): void {
     void this.executar(async () => {
-      const r = await firstValueFrom(this.api.definirAcoes(this.usuarioSeguranca(), this.acoesPendentes()));
+      const r = await firstValueFrom(
+        this.api.definirAcoes(this.usuarioSeguranca(), this.acoesPendentes()),
+      );
       this.seguranca.set(r.dados);
       this.acoesPendentes.set(r.dados.acoesRequeridas);
       this.aviso.set(

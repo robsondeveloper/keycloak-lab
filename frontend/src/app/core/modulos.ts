@@ -12,10 +12,7 @@ export type TipoModulo =
   | 'api';
 
 export type GrupoModulo =
-  | 'Fundamentos'
-  | 'Fluxos OAuth 2.0 e OIDC'
-  | 'Identidade'
-  | 'Operação e ferramentas';
+  'Fundamentos' | 'Fluxos OAuth 2.0 e OIDC' | 'Identidade' | 'Operação e ferramentas';
 
 export interface ModuloLab {
   /** Rota do Angular ('' = início). */
@@ -79,7 +76,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'Anatomia dos tokens',
     tipo: 'token',
     caminho: 'openid-connect/certs',
-    aprende: 'Access, ID e refresh token: assinatura pela JWKS, introspecção, renovação e revogação.',
+    aprende:
+      'Access, ID e refresh token: assinatura pela JWKS, introspecção, renovação e revogação.',
     grupo: 'Fluxos OAuth 2.0 e OIDC',
   },
   {
@@ -111,7 +109,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'Federação LDAP',
     tipo: 'ldap',
     caminho: 'ou=people,dc=lab,dc=local',
-    aprende: 'Usuários que vivem no diretório (lldap) e logam pelo Keycloak, que só confere a senha.',
+    aprende:
+      'Usuários que vivem no diretório (lldap) e logam pelo Keycloak, que só confere a senha.',
     grupo: 'Identidade',
   },
   {
@@ -135,7 +134,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'Console da Admin API',
     tipo: 'api',
     caminho: '/admin/realms/lab/*',
-    aprende: 'Qualquer chamada à Admin API ou aos endpoints de protocolo — o console nativo é só um cliente.',
+    aprende:
+      'Qualquer chamada à Admin API ou aos endpoints de protocolo — o console nativo é só um cliente.',
     grupo: 'Operação e ferramentas',
   },
 ];

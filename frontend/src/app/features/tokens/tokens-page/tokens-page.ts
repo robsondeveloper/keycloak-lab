@@ -70,12 +70,40 @@ export class TokensPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /realms/lab/protocol/openid-connect/certs', cli: 'curl -s http://localhost:28400/realms/lab/protocol/openid-connect/certs', descricao: 'JWKS: as chaves públicas do realm. A API acha a chave pelo kid e confere a assinatura offline.' },
-    { endpoint: 'POST …/openid-connect/token/introspect', cli: 'curl -u lab-api:… -d token=eyJ… …/token/introspect', descricao: 'Pergunta ao Keycloak se o token ainda vale (vê revogação e logout). Exige client autenticado.' },
-    { endpoint: 'GET …/openid-connect/userinfo', cli: 'curl -H "Authorization: Bearer eyJ…" …/userinfo', descricao: 'Claims do usuário, a partir de um access token com escopo openid.' },
-    { endpoint: 'POST …/openid-connect/token (refresh_token)', cli: 'curl -d grant_type=refresh_token -d refresh_token=eyJ… -d client_id=lab-spa …/token', descricao: 'Novo access token sem pedir a senha. Só o client que recebeu o refresh pode usá-lo.' },
-    { endpoint: 'POST …/openid-connect/revoke', cli: 'curl -d token=eyJ… -d token_type_hint=access_token -d client_id=lab-spa …/revoke', descricao: 'Revoga um token (RFC 7009).' },
-    { endpoint: 'GET …/openid-connect/logout', cli: 'http://localhost:28400/realms/lab/protocol/openid-connect/logout?id_token_hint=eyJ…', descricao: 'Logout iniciado pela aplicação: encerra a sessão SSO e volta ao post_logout_redirect_uri.' },
+    {
+      endpoint: 'GET /realms/lab/protocol/openid-connect/certs',
+      cli: 'curl -s http://localhost:28400/realms/lab/protocol/openid-connect/certs',
+      descricao:
+        'JWKS: as chaves públicas do realm. A API acha a chave pelo kid e confere a assinatura offline.',
+    },
+    {
+      endpoint: 'POST …/openid-connect/token/introspect',
+      cli: 'curl -u lab-api:… -d token=eyJ… …/token/introspect',
+      descricao:
+        'Pergunta ao Keycloak se o token ainda vale (vê revogação e logout). Exige client autenticado.',
+    },
+    {
+      endpoint: 'GET …/openid-connect/userinfo',
+      cli: 'curl -H "Authorization: Bearer eyJ…" …/userinfo',
+      descricao: 'Claims do usuário, a partir de um access token com escopo openid.',
+    },
+    {
+      endpoint: 'POST …/openid-connect/token (refresh_token)',
+      cli: 'curl -d grant_type=refresh_token -d refresh_token=eyJ… -d client_id=lab-spa …/token',
+      descricao:
+        'Novo access token sem pedir a senha. Só o client que recebeu o refresh pode usá-lo.',
+    },
+    {
+      endpoint: 'POST …/openid-connect/revoke',
+      cli: 'curl -d token=eyJ… -d token_type_hint=access_token -d client_id=lab-spa …/revoke',
+      descricao: 'Revoga um token (RFC 7009).',
+    },
+    {
+      endpoint: 'GET …/openid-connect/logout',
+      cli: 'http://localhost:28400/realms/lab/protocol/openid-connect/logout?id_token_hint=eyJ…',
+      descricao:
+        'Logout iniciado pela aplicação: encerra a sessão SSO e volta ao post_logout_redirect_uri.',
+    },
   ];
 
   constructor() {
@@ -87,11 +115,17 @@ export class TokensPage {
   protected usarGuardado(tipo: TipoGuardado): void {
     const g = this.tokensLab.atual();
     const valor =
-      tipo === 'access' ? g?.tokens.accessToken : tipo === 'id' ? g?.tokens.idToken : g?.tokens.refreshToken;
+      tipo === 'access'
+        ? g?.tokens.accessToken
+        : tipo === 'id'
+          ? g?.tokens.idToken
+          : g?.tokens.refreshToken;
     if (!g || !valor) return;
     this.token.set(valor);
     this.adulterado.set(false);
-    this.origemToken.set(`${tipo === 'access' ? 'access' : tipo === 'id' ? 'ID' : 'refresh'} token · ${g.origem}`);
+    this.origemToken.set(
+      `${tipo === 'access' ? 'access' : tipo === 'id' ? 'ID' : 'refresh'} token · ${g.origem}`,
+    );
     this.limparResultados();
     this.decodificar();
   }
@@ -139,7 +173,9 @@ export class TokensPage {
     }
     this.token.set(novo);
     this.adulterado.set(true);
-    this.origemToken.set('adulterado: preferred_username=mallory e papel gerente, assinatura original');
+    this.origemToken.set(
+      'adulterado: preferred_username=mallory e papel gerente, assinatura original',
+    );
     this.limparResultados();
     this.decodificar();
   }
@@ -179,11 +215,17 @@ export class TokensPage {
           : String(v);
       };
       this.renovacao.set({
-        linhas: CLAIMS_RENOVACAO.map((nome) => ({ nome, antes: texto(antes, nome), depois: texto(depois, nome) })),
+        linhas: CLAIMS_RENOVACAO.map((nome) => ({
+          nome,
+          antes: texto(antes, nome),
+          depois: texto(depois, nome),
+        })),
       });
       this.tokensLab.guardar({ ...g, origem: `renovação (${g.client})`, tokens: r.dados.tokens });
       this.usarGuardado('access');
-      this.aviso.set('Tokens renovados: novo iat/exp e novo jti, mesma sessão (sid) e mesmo auth_time.');
+      this.aviso.set(
+        'Tokens renovados: novo iat/exp e novo jti, mesma sessão (sid) e mesmo auth_time.',
+      );
     });
   }
 

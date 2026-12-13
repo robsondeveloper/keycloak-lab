@@ -11,17 +11,26 @@ import { BotaoCopiar } from '../botao-copiar/botao-copiar';
       <span class="rotulo">{{ rotulo() }}</span>
       @if (partes()) {
         <span class="legenda" aria-hidden="true">
-          <span class="c">cabeçalho</span> . <span class="p">payload</span> . <span class="a">assinatura</span>
+          <span class="c">cabeçalho</span> . <span class="p">payload</span> .
+          <span class="a">assinatura</span>
         </span>
       }
       <app-botao-copiar [texto]="token()" [rotulo]="'Copiar ' + rotulo()" />
     </div>
     @if (partes(); as p) {
-      <code class="jwt" role="region" tabindex="0" [attr.aria-label]="rotulo() + ': JWT com cabeçalho, payload e assinatura'"
-        ><span class="c">{{ p.cabecalho }}</span>.<span class="p">{{ p.payload }}</span>.<span class="a">{{ p.assinatura }}</span></code
+      <code
+        class="jwt"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="rotulo() + ': JWT com cabeçalho, payload e assinatura'"
+        ><span class="c">{{ p.cabecalho }}</span
+        >.<span class="p">{{ p.payload }}</span
+        >.<span class="a">{{ p.assinatura }}</span></code
       >
     } @else {
-      <code class="jwt" role="region" tabindex="0" [attr.aria-label]="rotulo() + ': token'">{{ token() }}</code>
+      <code class="jwt" role="region" tabindex="0" [attr.aria-label]="rotulo() + ': token'">{{
+        token()
+      }}</code>
     }
   `,
   styles: `

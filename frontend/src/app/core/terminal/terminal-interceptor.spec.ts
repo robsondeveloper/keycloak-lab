@@ -18,11 +18,26 @@ describe('terminalInterceptor', () => {
   let http: HttpClient;
   let controle: HttpTestingController;
   let terminal: TerminalStore;
-  const chamada = { alvo: 'KEYCLOAK', cli: 'kcadm.sh get clients -r lab', metodo: 'GET', caminho: '/admin/realms/lab/clients', status: 200, duracaoMs: 4, identidade: 'admin (master)', cabecalhos: [], corpo: null, resposta: null, erro: null };
+  const chamada = {
+    alvo: 'KEYCLOAK',
+    cli: 'kcadm.sh get clients -r lab',
+    metodo: 'GET',
+    caminho: '/admin/realms/lab/clients',
+    status: 200,
+    duracaoMs: 4,
+    identidade: 'admin (master)',
+    cabecalhos: [],
+    corpo: null,
+    resposta: null,
+    erro: null,
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([terminalInterceptor])), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([terminalInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     http = TestBed.inject(HttpClient);
     controle = TestBed.inject(HttpTestingController);
@@ -46,7 +61,10 @@ describe('terminalInterceptor', () => {
     http.post('/v1/fluxos/codigo/abc/repetir', null).subscribe({ error: () => undefined });
     controle
       .expectOne('/v1/fluxos/codigo/abc/repetir')
-      .flush({ status: 400, mensagem: 'O Keycloak recusou: invalid_grant', chamadas: [chamada] }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        { status: 400, mensagem: 'O Keycloak recusou: invalid_grant', chamadas: [chamada] },
+        { status: 400, statusText: 'Bad Request' },
+      );
     const [entrada] = terminal.entradas();
     expect(entrada.status).toBe(400);
     expect(entrada.erro).toContain('invalid_grant');

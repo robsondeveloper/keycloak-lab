@@ -43,9 +43,24 @@ interface Celula {
 
 const OPERACOES: Operacao[] = [
   { chave: 'GET eu', metodo: 'GET', recurso: 'eu', papeis: 'qualquer token válido' },
-  { chave: 'GET pedidos', metodo: 'GET', recurso: 'pedidos', papeis: 'cliente, vendedor, gerente ou pedidos:ler' },
-  { chave: 'POST pedidos', metodo: 'POST', recurso: 'pedidos', papeis: 'vendedor (ou gerente) ou pedidos:escrever' },
-  { chave: 'GET relatorios', metodo: 'GET', recurso: 'relatorios', papeis: 'gerente ou relatorios:ver' },
+  {
+    chave: 'GET pedidos',
+    metodo: 'GET',
+    recurso: 'pedidos',
+    papeis: 'cliente, vendedor, gerente ou pedidos:ler',
+  },
+  {
+    chave: 'POST pedidos',
+    metodo: 'POST',
+    recurso: 'pedidos',
+    papeis: 'vendedor (ou gerente) ou pedidos:escrever',
+  },
+  {
+    chave: 'GET relatorios',
+    metodo: 'GET',
+    recurso: 'relatorios',
+    papeis: 'gerente ou relatorios:ver',
+  },
 ];
 
 const SIGNIFICADO: Record<string, string> = {
@@ -91,25 +106,37 @@ export class ServicosPage {
     const trocado = this.trocado();
     const audLogin = payloadJwt(guardado?.tokens.accessToken)?.['aud'];
     return [
-      { origem: 'nenhum', rotulo: 'Sem token', detalhe: 'nenhum Authorization', token: null, disponivel: true },
+      {
+        origem: 'nenhum',
+        rotulo: 'Sem token',
+        detalhe: 'nenhum Authorization',
+        token: null,
+        disponivel: true,
+      },
       {
         origem: 'servico',
         rotulo: 'Token do serviço',
-        detalhe: servico ? `lab-servico · ${servico.papeisApi.join(', ') || 'sem papéis'}` : 'obtenha acima',
+        detalhe: servico
+          ? `lab-servico · ${servico.papeisApi.join(', ') || 'sem papéis'}`
+          : 'obtenha acima',
         token: servico?.accessToken ?? null,
         disponivel: !!servico,
       },
       {
         origem: 'login',
         rotulo: 'Token do último login',
-        detalhe: guardado ? `${guardado.usuario ?? '?'} via ${guardado.client} · aud ${JSON.stringify(audLogin ?? '—')}` : 'faça login no módulo 3',
+        detalhe: guardado
+          ? `${guardado.usuario ?? '?'} via ${guardado.client} · aud ${JSON.stringify(audLogin ?? '—')}`
+          : 'faça login no módulo 3',
         token: guardado?.tokens.accessToken ?? null,
         disponivel: !!guardado?.tokens.accessToken,
       },
       {
         origem: 'trocado',
         rotulo: 'Token trocado',
-        detalhe: trocado ? `aud ${JSON.stringify(trocado.audiencia)} · azp ${trocado.emitidoPara ?? '—'}` : 'faça a troca abaixo',
+        detalhe: trocado
+          ? `aud ${JSON.stringify(trocado.audiencia)} · azp ${trocado.emitidoPara ?? '—'}`
+          : 'faça a troca abaixo',
         token: trocado?.accessToken ?? null,
         disponivel: !!trocado,
       },
@@ -117,14 +144,33 @@ export class ServicosPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST …/openid-connect/token (client_credentials)', cli: 'curl -d grant_type=client_credentials -d client_id=lab-servico -d client_secret=… …/token', descricao: 'Token da própria aplicação, sem usuário: a conta de serviço do client.' },
-    { endpoint: 'GET /v1/protegido/pedidos', cli: 'curl -H "Authorization: Bearer eyJ…" http://localhost:28280/v1/protegido/pedidos', descricao: 'API da loja protegida pelo quarkus-oidc (valida assinatura, iss, aud e papéis).' },
-    { endpoint: 'DELETE …/client-scopes/{id}/protocol-mappers/models/{mapper}', cli: 'kcadm.sh delete client-scopes/{id}/protocol-mappers/models/{mapper} -r lab', descricao: 'Remove o audience mapper: lab-api sai do aud dos próximos tokens.' },
-    { endpoint: 'POST …/openid-connect/token (token-exchange)', cli: 'curl -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange -d subject_token=eyJ… -d audience=lab-api -d client_id=lab-bff -d client_secret=… …/token', descricao: 'Standard Token Exchange (RFC 8693): troca um token por outro mais restrito.' },
+    {
+      endpoint: 'POST …/openid-connect/token (client_credentials)',
+      cli: 'curl -d grant_type=client_credentials -d client_id=lab-servico -d client_secret=… …/token',
+      descricao: 'Token da própria aplicação, sem usuário: a conta de serviço do client.',
+    },
+    {
+      endpoint: 'GET /v1/protegido/pedidos',
+      cli: 'curl -H "Authorization: Bearer eyJ…" http://localhost:28280/v1/protegido/pedidos',
+      descricao: 'API da loja protegida pelo quarkus-oidc (valida assinatura, iss, aud e papéis).',
+    },
+    {
+      endpoint: 'DELETE …/client-scopes/{id}/protocol-mappers/models/{mapper}',
+      cli: 'kcadm.sh delete client-scopes/{id}/protocol-mappers/models/{mapper} -r lab',
+      descricao: 'Remove o audience mapper: lab-api sai do aud dos próximos tokens.',
+    },
+    {
+      endpoint: 'POST …/openid-connect/token (token-exchange)',
+      cli: 'curl -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange -d subject_token=eyJ… -d audience=lab-api -d client_id=lab-bff -d client_secret=… …/token',
+      descricao: 'Standard Token Exchange (RFC 8693): troca um token por outro mais restrito.',
+    },
   ];
 
   constructor() {
-    this.api.audiencia().subscribe({ next: (r) => this.audiencia.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.audiencia().subscribe({
+      next: (r) => this.audiencia.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   private async executar(acao: () => Promise<void>): Promise<void> {
@@ -162,7 +208,10 @@ export class ServicosPage {
     const chave = this.chave(linha.origem, op);
     void this.executar(async () => {
       const r = await firstValueFrom(this.api.chamar(op.metodo, op.recurso, linha.token));
-      this.celulas.update((atual) => ({ ...atual, [chave]: { chamada: r.dados, origem: linha.origem } }));
+      this.celulas.update((atual) => ({
+        ...atual,
+        [chave]: { chamada: r.dados, origem: linha.origem },
+      }));
       this.selecionada.set(chave);
     });
   }
@@ -198,7 +247,9 @@ export class ServicosPage {
 
   protected trocar(): void {
     const subject =
-      this.origemTroca() === 'login' ? this.tokensLab.accessToken() : (this.tokenServico()?.accessToken ?? null);
+      this.origemTroca() === 'login'
+        ? this.tokensLab.accessToken()
+        : (this.tokenServico()?.accessToken ?? null);
     if (!subject) {
       this.erro.set(
         this.origemTroca() === 'login'
@@ -211,7 +262,9 @@ export class ServicosPage {
       const r = await firstValueFrom(this.api.trocar(subject, this.audienciaTroca() || 'lab-api'));
       this.trocado.set(r.dados);
       this.limparLinha('trocado');
-      this.aviso.set('Token trocado: veja aud e azp do novo token e use-o na matriz (linha “Token trocado”).');
+      this.aviso.set(
+        'Token trocado: veja aud e azp do novo token e use-o na matriz (linha “Token trocado”).',
+      );
     });
   }
 }

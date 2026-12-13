@@ -55,7 +55,11 @@ export class InicioPage {
     const p = this.preparacao();
     if (!p) return null;
     const contar = (s: SituacaoPasso) => p.dados.passos.filter((x) => x.situacao === s).length;
-    return { criados: contar('CRIADO'), atualizados: contar('ATUALIZADO'), existiam: contar('JA_EXISTIA') };
+    return {
+      criados: contar('CRIADO'),
+      atualizados: contar('ATUALIZADO'),
+      existiam: contar('JA_EXISTIA'),
+    };
   });
 
   /** Os endpoints do discovery que o resto do lab usa, com o papel de cada um. */
@@ -63,29 +67,87 @@ export class InicioPage {
     const d = this.status()?.discovery;
     if (!d) return [];
     return [
-      { campo: 'issuer', url: d.issuer, uso: 'Identidade do emissor: vai no claim iss de todo token.' },
-      { campo: 'authorization_endpoint', url: d.authorizationEndpoint, uso: 'Onde o navegador faz login (módulo 3).' },
-      { campo: 'token_endpoint', url: d.tokenEndpoint, uso: 'Onde o backend troca code, credenciais ou refresh por tokens.' },
-      { campo: 'jwks_uri', url: d.jwksUri, uso: 'Chaves públicas para validar a assinatura (módulo 4).' },
-      { campo: 'userinfo_endpoint', url: d.userinfoEndpoint, uso: 'Claims do usuário a partir de um access token.' },
-      { campo: 'introspection_endpoint', url: d.introspectionEndpoint, uso: 'Pergunta ao Keycloak se um token ainda vale.' },
-      { campo: 'revocation_endpoint', url: d.revocationEndpoint, uso: 'Revoga refresh/access token.' },
-      { campo: 'end_session_endpoint', url: d.endSessionEndpoint, uso: 'Logout iniciado pela aplicação.' },
-      { campo: 'device_authorization_endpoint', url: d.deviceAuthorizationEndpoint, uso: 'Início do fluxo de dispositivo (módulo 6).' },
+      {
+        campo: 'issuer',
+        url: d.issuer,
+        uso: 'Identidade do emissor: vai no claim iss de todo token.',
+      },
+      {
+        campo: 'authorization_endpoint',
+        url: d.authorizationEndpoint,
+        uso: 'Onde o navegador faz login (módulo 3).',
+      },
+      {
+        campo: 'token_endpoint',
+        url: d.tokenEndpoint,
+        uso: 'Onde o backend troca code, credenciais ou refresh por tokens.',
+      },
+      {
+        campo: 'jwks_uri',
+        url: d.jwksUri,
+        uso: 'Chaves públicas para validar a assinatura (módulo 4).',
+      },
+      {
+        campo: 'userinfo_endpoint',
+        url: d.userinfoEndpoint,
+        uso: 'Claims do usuário a partir de um access token.',
+      },
+      {
+        campo: 'introspection_endpoint',
+        url: d.introspectionEndpoint,
+        uso: 'Pergunta ao Keycloak se um token ainda vale.',
+      },
+      {
+        campo: 'revocation_endpoint',
+        url: d.revocationEndpoint,
+        uso: 'Revoga refresh/access token.',
+      },
+      {
+        campo: 'end_session_endpoint',
+        url: d.endSessionEndpoint,
+        uso: 'Logout iniciado pela aplicação.',
+      },
+      {
+        campo: 'device_authorization_endpoint',
+        url: d.deviceAuthorizationEndpoint,
+        uso: 'Início do fluxo de dispositivo (módulo 6).',
+      },
     ];
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /realms/lab/.well-known/openid-configuration', cli: 'curl -s http://localhost:28400/realms/lab/.well-known/openid-configuration', descricao: 'Discovery document: issuer, endpoints, grant types e algoritmos. Público.' },
-    { endpoint: 'GET /realms/lab', cli: 'curl -s http://localhost:28400/realms/lab', descricao: 'Chave pública do realm e URLs da conta. Público (é o que o badge consulta).' },
-    { endpoint: 'GET /admin/serverinfo', cli: 'kcadm.sh get serverinfo', descricao: 'Versão, provedores e temas instalados. Exige token de admin.' },
-    { endpoint: 'GET /admin/realms/lab', cli: 'kcadm.sh get realms/lab', descricao: 'Configuração completa do realm: tokens, sessões, força bruta, SMTP.' },
-    { endpoint: 'POST /realms/master/protocol/openid-connect/token', cli: 'kcadm.sh config credentials --realm master --user admin', descricao: 'Token de admin (client admin-cli) que o backend usa na Admin API.' },
+    {
+      endpoint: 'GET /realms/lab/.well-known/openid-configuration',
+      cli: 'curl -s http://localhost:28400/realms/lab/.well-known/openid-configuration',
+      descricao: 'Discovery document: issuer, endpoints, grant types e algoritmos. Público.',
+    },
+    {
+      endpoint: 'GET /realms/lab',
+      cli: 'curl -s http://localhost:28400/realms/lab',
+      descricao: 'Chave pública do realm e URLs da conta. Público (é o que o badge consulta).',
+    },
+    {
+      endpoint: 'GET /admin/serverinfo',
+      cli: 'kcadm.sh get serverinfo',
+      descricao: 'Versão, provedores e temas instalados. Exige token de admin.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab',
+      cli: 'kcadm.sh get realms/lab',
+      descricao: 'Configuração completa do realm: tokens, sessões, força bruta, SMTP.',
+    },
+    {
+      endpoint: 'POST /realms/master/protocol/openid-connect/token',
+      cli: 'kcadm.sh config credentials --realm master --user admin',
+      descricao: 'Token de admin (client admin-cli) que o backend usa na Admin API.',
+    },
   ];
 
   constructor() {
     this.carregar();
-    this.api.credenciais().subscribe({ next: (r) => this.credenciais.set(r.dados), error: () => undefined });
+    this.api
+      .credenciais()
+      .subscribe({ next: (r) => this.credenciais.set(r.dados), error: () => undefined });
   }
 
   protected carregar(): void {
@@ -116,7 +178,10 @@ export class InicioPage {
     await this.executar('Recriar do zero', () => firstValueFrom(this.api.recriar()));
   }
 
-  private async executar(titulo: string, acao: () => Promise<{ dados: Preparacao }>): Promise<void> {
+  private async executar(
+    titulo: string,
+    acao: () => Promise<{ dados: Preparacao }>,
+  ): Promise<void> {
     this.ocupado.set(true);
     this.erro.set(null);
     this.preparacao.set(null);

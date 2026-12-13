@@ -27,8 +27,22 @@ describe('TerminalStore', () => {
   });
 
   it('soma as chamadas por alvo na ordem fixa e omite alvos sem chamadas', () => {
-    store.registrar({ metodo: 'POST', url: '/v1/a', status: 200, chamadas: [chamada('LDAP'), chamada('KEYCLOAK')], duracaoMs: 3, erro: null });
-    store.registrar({ metodo: 'GET', url: '/v1/b', status: 200, chamadas: [chamada('KEYCLOAK'), chamada('MAILPIT')], duracaoMs: 2, erro: null });
+    store.registrar({
+      metodo: 'POST',
+      url: '/v1/a',
+      status: 200,
+      chamadas: [chamada('LDAP'), chamada('KEYCLOAK')],
+      duracaoMs: 3,
+      erro: null,
+    });
+    store.registrar({
+      metodo: 'GET',
+      url: '/v1/b',
+      status: 200,
+      chamadas: [chamada('KEYCLOAK'), chamada('MAILPIT')],
+      duracaoMs: 2,
+      erro: null,
+    });
     expect(store.totaisPorAlvo()).toEqual([
       { alvo: 'KEYCLOAK', total: 2 },
       { alvo: 'LDAP', total: 1 },
@@ -38,7 +52,14 @@ describe('TerminalStore', () => {
 
   it('numera as entradas e guarda no máximo 150', () => {
     for (let i = 0; i < 160; i++) {
-      store.registrar({ metodo: 'GET', url: `/v1/${i}`, status: 200, chamadas: [], duracaoMs: null, erro: null });
+      store.registrar({
+        metodo: 'GET',
+        url: `/v1/${i}`,
+        status: 200,
+        chamadas: [],
+        duracaoMs: null,
+        erro: null,
+      });
     }
     const entradas = store.entradas();
     expect(entradas.length).toBe(150);

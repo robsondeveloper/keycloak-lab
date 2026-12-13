@@ -1,8 +1,12 @@
-<app-pagina-cabecalho tipo="token" caminho="/realms/lab/protocol/openid-connect/certs" titulo="Anatomia dos tokens">
+<app-pagina-cabecalho
+  tipo="token"
+  caminho="/realms/lab/protocol/openid-connect/certs"
+  titulo="Anatomia dos tokens"
+>
   <p>
-    Um JWT é texto: três partes em base64url separadas por ponto. Qualquer um decodifica; só quem tem a
-    chave privada do realm consegue <strong>assinar</strong>. A API protegida confere a assinatura
-    sozinha, com a chave pública da JWKS, sem perguntar nada ao Keycloak.
+    Um JWT é texto: três partes em base64url separadas por ponto. Qualquer um decodifica; só quem
+    tem a chave privada do realm consegue <strong>assinar</strong>. A API protegida confere a
+    assinatura sozinha, com a chave pública da JWKS, sem perguntar nada ao Keycloak.
   </p>
 </app-pagina-cabecalho>
 
@@ -11,12 +15,20 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Compare access e ID token (claims <code>aud</code>, <code>azp</code>, <code>typ</code>).</li>
-        <li>Clique em <em>Adulterar</em>: a assinatura falha e a introspecção diz <code>active: false</code>.</li>
+        <li>
+          Compare access e ID token (claims <code>aud</code>, <code>azp</code>, <code>typ</code>).
+        </li>
+        <li>
+          Clique em <em>Adulterar</em>: a assinatura falha e a introspecção diz
+          <code>active: false</code>.
+        </li>
         <li>Renove com o refresh token e compare <code>iat</code>/<code>exp</code>.</li>
         <li>Revogue e repita a introspecção.</li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> a API valida o JWT <em>offline</em>. Revogação só aparece na introspecção, e por isso o access token deve ser curto.</p>
+      <p class="observe">
+        <strong>Observe:</strong> a API valida o JWT <em>offline</em>. Revogação só aparece na
+        introspecção, e por isso o access token deve ser curto.
+      </p>
     </div>
 
     <div class="mensagens" aria-live="polite">
@@ -37,27 +49,85 @@
       </div>
       @if (tokensLab.atual(); as g) {
         <p class="painel__nota">
-          Último login: <strong>{{ g.usuario ?? '—' }}</strong> via <code>{{ g.client }}</code> ({{ g.origem }}, {{ formatarData(g.obtidosEm) }}).
+          Último login: <strong>{{ g.usuario ?? '—' }}</strong> via <code>{{ g.client }}</code> ({{
+            g.origem
+          }}, {{ formatarData(g.obtidosEm) }}).
         </p>
         <div class="acoes">
-          <button type="button" class="botao botao--mini" (click)="usarGuardado('access')" [disabled]="!g.tokens.accessToken">Access token</button>
-          <button type="button" class="botao botao--mini" (click)="usarGuardado('id')" [disabled]="!g.tokens.idToken">ID token</button>
-          <button type="button" class="botao botao--mini" (click)="usarGuardado('refresh')" [disabled]="!g.tokens.refreshToken">Refresh token</button>
+          <button
+            type="button"
+            class="botao botao--mini"
+            (click)="usarGuardado('access')"
+            [disabled]="!g.tokens.accessToken"
+          >
+            Access token
+          </button>
+          <button
+            type="button"
+            class="botao botao--mini"
+            (click)="usarGuardado('id')"
+            [disabled]="!g.tokens.idToken"
+          >
+            ID token
+          </button>
+          <button
+            type="button"
+            class="botao botao--mini"
+            (click)="usarGuardado('refresh')"
+            [disabled]="!g.tokens.refreshToken"
+          >
+            Refresh token
+          </button>
         </div>
       } @else {
         <p class="painel__nota">
-          Nenhum token guardado ainda. Faça um login no <a routerLink="/fluxo-codigo">módulo 3</a> ou cole um JWT abaixo.
+          Nenhum token guardado ainda. Faça um login no
+          <a routerLink="/fluxo-codigo">módulo 3</a> ou cole um JWT abaixo.
         </p>
       }
       <label class="campo campo--largo colar">
         <span>JWT (cole aqui ou escolha acima)</span>
-        <textarea class="textarea-mono" rows="4" spellcheck="false" [value]="token()" (input)="colar($event)"></textarea>
+        <textarea
+          class="textarea-mono"
+          rows="4"
+          spellcheck="false"
+          [value]="token()"
+          (input)="colar($event)"
+        ></textarea>
       </label>
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--tipo" (click)="decodificar()" [disabled]="!token() || ocupado()">Decodificar e validar</button>
-        <button type="button" class="botao botao--perigo" (click)="adulterar()" [disabled]="!token() || ocupado()">Adulterar o payload</button>
-        <button type="button" class="botao" (click)="introspectar()" [disabled]="!token() || ocupado()">Introspectar</button>
-        <button type="button" class="botao" (click)="consultarUserinfo()" [disabled]="!token() || ocupado()">UserInfo</button>
+        <button
+          type="button"
+          class="botao botao--tipo"
+          (click)="decodificar()"
+          [disabled]="!token() || ocupado()"
+        >
+          Decodificar e validar
+        </button>
+        <button
+          type="button"
+          class="botao botao--perigo"
+          (click)="adulterar()"
+          [disabled]="!token() || ocupado()"
+        >
+          Adulterar o payload
+        </button>
+        <button
+          type="button"
+          class="botao"
+          (click)="introspectar()"
+          [disabled]="!token() || ocupado()"
+        >
+          Introspectar
+        </button>
+        <button
+          type="button"
+          class="botao"
+          (click)="consultarUserinfo()"
+          [disabled]="!token() || ocupado()"
+        >
+          UserInfo
+        </button>
       </div>
     </section>
 
@@ -75,21 +145,48 @@
         <p class="motivo" [class.motivo--falha]="!a.assinaturaValida">{{ a.motivo }}</p>
 
         <dl class="metricas">
-          <div><dt>alg</dt><dd>{{ a.algoritmo ?? '—' }}</dd></div>
-          <div><dt>typ (Keycloak)</dt><dd>{{ a.tipo ?? '—' }}</dd></div>
-          <div><dt>kid</dt><dd class="pequeno">{{ a.kid ?? '—' }}</dd></div>
-          <div><dt>Emitido</dt><dd class="pequeno">{{ formatarData(a.emitidoEm) }}</dd></div>
-          <div><dt>Expira</dt><dd class="pequeno">{{ formatarData(a.expiraEm) }}</dd></div>
-          <div><dt>Resta</dt><dd [class.expirado]="restante() === 0">{{ restanteTexto() }}</dd></div>
+          <div>
+            <dt>alg</dt>
+            <dd>{{ a.algoritmo ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>typ (Keycloak)</dt>
+            <dd>{{ a.tipo ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>kid</dt>
+            <dd class="pequeno">{{ a.kid ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Emitido</dt>
+            <dd class="pequeno">{{ formatarData(a.emitidoEm) }}</dd>
+          </div>
+          <div>
+            <dt>Expira</dt>
+            <dd class="pequeno">{{ formatarData(a.expiraEm) }}</dd>
+          </div>
+          <div>
+            <dt>Resta</dt>
+            <dd [class.expirado]="restante() === 0">{{ restanteTexto() }}</dd>
+          </div>
         </dl>
 
         @if (a.chave; as k) {
           <h3 class="subtitulo">Chave usada da JWKS</h3>
           <dl class="pares">
-            <dt>kid</dt><dd><code>{{ k.kid }}</code></dd>
-            <dt>kty / alg / use</dt><dd><code>{{ k.kty }} / {{ k.alg ?? '—' }} / {{ k.use ?? '—' }}</code></dd>
+            <dt>kid</dt>
+            <dd>
+              <code>{{ k.kid }}</code>
+            </dd>
+            <dt>kty / alg / use</dt>
+            <dd>
+              <code>{{ k.kty }} / {{ k.alg ?? '—' }} / {{ k.use ?? '—' }}</code>
+            </dd>
             @if (k.modulo) {
-              <dt>módulo (n)</dt><dd><code class="quebra modulo">{{ k.modulo }}</code></dd>
+              <dt>módulo (n)</dt>
+              <dd>
+                <code class="quebra modulo">{{ k.modulo }}</code>
+              </dd>
             }
           </dl>
         }
@@ -99,14 +196,23 @@
           <div>
             <h3 class="subtitulo">Partes em base64url</h3>
             <dl class="pares">
-              <dt>cabeçalho</dt><dd><code class="quebra">{{ a.partes.cabecalho }}</code></dd>
-              <dt>assinatura</dt><dd><code class="quebra assinatura">{{ a.partes.assinatura }}</code></dd>
+              <dt>cabeçalho</dt>
+              <dd>
+                <code class="quebra">{{ a.partes.cabecalho }}</code>
+              </dd>
+              <dt>assinatura</dt>
+              <dd>
+                <code class="quebra assinatura">{{ a.partes.assinatura }}</code>
+              </dd>
             </dl>
           </div>
         </div>
 
         <h3 class="subtitulo">Payload (claims)</h3>
-        <app-tabela-claims [claims]="a.payload" [destaque]="adulterado() ? ['preferred_username', 'realm_access'] : ['aud', 'azp', 'typ']" />
+        <app-tabela-claims
+          [claims]="a.payload"
+          [destaque]="adulterado() ? ['preferred_username', 'realm_access'] : ['aud', 'azp', 'typ']"
+        />
       </section>
     }
 
@@ -117,16 +223,24 @@
           <div class="online">
             <p>
               <strong>Introspecção:</strong>
-              <span class="badge" [class.badge--ok]="i.ativo" [class.badge--perigo]="!i.ativo">active: {{ i.ativo }}</span>
+              <span class="badge" [class.badge--ok]="i.ativo" [class.badge--perigo]="!i.ativo"
+                >active: {{ i.ativo }}</span
+              >
             </p>
-            <app-visor-json [valor]="i.resposta" rotulo="Resposta do introspect" [aberto]="!i.ativo" />
+            <app-visor-json
+              [valor]="i.resposta"
+              rotulo="Resposta do introspect"
+              [aberto]="!i.ativo"
+            />
           </div>
         }
         @if (userinfo(); as u) {
           <div class="online">
             <p>
               <strong>UserInfo:</strong>
-              <span class="status-http" [attr.data-faixa]="faixaStatus(u.status)">{{ u.status }}</span>
+              <span class="status-http" [attr.data-faixa]="faixaStatus(u.status)">{{
+                u.status
+              }}</span>
               @if (u.status === 401) {
                 <span class="fraco">token inválido, expirado, revogado ou sem escopo openid</span>
               }
@@ -141,34 +255,75 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-ciclo">Renovar, revogar e sair</h2>
         @if (tokensLab.atual(); as g) {
-          <span class="painel__nota">com o refresh de <code>{{ g.client }}</code></span>
+          <span class="painel__nota"
+            >com o refresh de <code>{{ g.client }}</code></span
+          >
         }
       </div>
       @if (tokensLab.atual(); as g) {
         <div class="acoes">
-          <button type="button" class="botao botao--tipo" (click)="renovar()" [disabled]="!g.tokens.refreshToken || ocupado()">Renovar (refresh_token)</button>
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="renovar()"
+            [disabled]="!g.tokens.refreshToken || ocupado()"
+          >
+            Renovar (refresh_token)
+          </button>
           <label class="campo campo-inline">
             <span>Revogar</span>
             <select (change)="escolherRevogacao($event)">
-              <option value="access_token" [selected]="tipoRevogacao() === 'access_token'">access_token</option>
-              <option value="refresh_token" [selected]="tipoRevogacao() === 'refresh_token'">refresh_token</option>
+              <option value="access_token" [selected]="tipoRevogacao() === 'access_token'">
+                access_token
+              </option>
+              <option value="refresh_token" [selected]="tipoRevogacao() === 'refresh_token'">
+                refresh_token
+              </option>
             </select>
           </label>
-          <button type="button" class="botao botao--perigo" (click)="revogar()" [disabled]="ocupado()">Revogar e introspectar</button>
-          <button type="button" class="botao" (click)="montarLogout()" [disabled]="!g.tokens.idToken || ocupado()">Montar URL de logout</button>
+          <button
+            type="button"
+            class="botao botao--perigo"
+            (click)="revogar()"
+            [disabled]="ocupado()"
+          >
+            Revogar e introspectar
+          </button>
+          <button
+            type="button"
+            class="botao"
+            (click)="montarLogout()"
+            [disabled]="!g.tokens.idToken || ocupado()"
+          >
+            Montar URL de logout
+          </button>
         </div>
 
         @if (renovacao(); as r) {
           <div class="rolagem-x">
             <table class="tabela tabela--compacta">
-              <caption>Access token antes × depois da renovação</caption>
-              <thead><tr><th scope="col">Claim</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
+              <caption>
+                Access token antes × depois da renovação
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Claim</th>
+                  <th scope="col">Antes</th>
+                  <th scope="col">Depois</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (l of r.linhas; track l.nome) {
                   <tr [class.mudou]="l.antes !== l.depois">
-                    <th scope="row"><code>{{ l.nome }}</code></th>
-                    <td><code class="quebra">{{ l.antes }}</code></td>
-                    <td><code class="quebra">{{ l.depois }}</code></td>
+                    <th scope="row">
+                      <code>{{ l.nome }}</code>
+                    </th>
+                    <td>
+                      <code class="quebra">{{ l.antes }}</code>
+                    </td>
+                    <td>
+                      <code class="quebra">{{ l.depois }}</code>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -179,15 +334,21 @@
         @if (urlLogout(); as url) {
           <div class="logout">
             <code class="quebra">{{ url }}</code>
-            <a class="botao botao--primario" [href]="url">Sair no Keycloak (volta para esta página)</a>
+            <a class="botao botao--primario" [href]="url"
+              >Sair no Keycloak (volta para esta página)</a
+            >
             <p class="painel__nota">
-              Encerra a sessão SSO. Como a sessão passou pelo <code>lab-bff</code>, o Keycloak também avisa o
-              backend pelo backchannel: veja em <a routerLink="/eventos">Sessões e eventos</a>.
+              Encerra a sessão SSO. Como a sessão passou pelo <code>lab-bff</code>, o Keycloak
+              também avisa o backend pelo backchannel: veja em
+              <a routerLink="/eventos">Sessões e eventos</a>.
             </p>
           </div>
         }
       } @else {
-        <p class="vazio">Faça um login no <a routerLink="/fluxo-codigo">módulo 3</a> para ter refresh token e ID token.</p>
+        <p class="vazio">
+          Faça um login no <a routerLink="/fluxo-codigo">módulo 3</a> para ter refresh token e ID
+          token.
+        </p>
       }
     </section>
   </div>
@@ -197,47 +358,59 @@
 
     <h3>Três tokens, três destinatários</h3>
     <ul>
-      <li><strong>Access token</strong>: para a <em>API</em>. Diz quem chama e o que pode (<code>aud</code>, papéis, escopos).</li>
-      <li><strong>ID token</strong>: para o <em>client</em>. Prova que a pessoa fez login (<code>aud</code> = o client, <code>nonce</code>, <code>auth_time</code>). Nunca deve ser mandado a uma API.</li>
-      <li><strong>Refresh token</strong>: para o <em>Keycloak</em>. Troca por tokens novos sem pedir a senha.</li>
+      <li>
+        <strong>Access token</strong>: para a <em>API</em>. Diz quem chama e o que pode
+        (<code>aud</code>, papéis, escopos).
+      </li>
+      <li>
+        <strong>ID token</strong>: para o <em>client</em>. Prova que a pessoa fez login (<code
+          >aud</code
+        >
+        = o client, <code>nonce</code>, <code>auth_time</code>). Nunca deve ser mandado a uma API.
+      </li>
+      <li>
+        <strong>Refresh token</strong>: para o <em>Keycloak</em>. Troca por tokens novos sem pedir a
+        senha.
+      </li>
     </ul>
 
     <h3>Decodificar não é validar</h3>
     <p>
-      Validar é conferir a <strong>assinatura</strong> (RS256 com a chave pública cujo <code>kid</code>
-      está no cabeçalho), o <code>iss</code>, o <code>aud</code> e o <code>exp</code>. A API do lab faz
-      isso com o <code>quarkus-oidc</code>, buscando a JWKS uma vez e guardando em cache.
+      Validar é conferir a <strong>assinatura</strong> (RS256 com a chave pública cujo
+      <code>kid</code> está no cabeçalho), o <code>iss</code>, o <code>aud</code> e o
+      <code>exp</code>. A API do lab faz isso com o <code>quarkus-oidc</code>, buscando a JWKS uma
+      vez e guardando em cache.
     </p>
 
     <h3>O refresh token é diferente</h3>
     <p>
-      No Keycloak ele é assinado com <strong>HS512</strong>, uma chave simétrica que só o Keycloak conhece.
-      Por isso a validação pela JWKS diz que a chave “não está lá”: ninguém além do Keycloak deve
-      interpretá-lo.
+      No Keycloak ele é assinado com <strong>HS512</strong>, uma chave simétrica que só o Keycloak
+      conhece. Por isso a validação pela JWKS diz que a chave “não está lá”: ninguém além do
+      Keycloak deve interpretá-lo.
     </p>
 
     <h3>Offline × online</h3>
     <p>
       Validar pela JWKS é rápido e não depende do Keycloak, mas não enxerga revogação nem logout. A
-      <strong>introspecção</strong> pergunta ao Keycloak a cada uso: vê tudo, custa uma chamada. Por isso o
-      access token vive pouco (5 min no lab) e o refresh, mais.
+      <strong>introspecção</strong> pergunta ao Keycloak a cada uso: vê tudo, custa uma chamada. Por
+      isso o access token vive pouco (5 min no lab) e o refresh, mais.
     </p>
 
     <h3>A armadilha do issuer</h3>
     <p>
-      O <code>iss</code> do token é o endereço público, <code>http://localhost:28400/realms/lab</code>
-      (<code>KC_HOSTNAME</code>). O backend, dentro do Docker, fala com <code>keycloak:28400</code>. Se a
-      API comparar o <code>iss</code> com o endereço interno, recusa todo token com 401. Solução do lab:
-      buscar a JWKS pelo endereço interno e fixar o issuer esperado no público
-      (<code>quarkus.oidc.token.issuer</code>).
+      O <code>iss</code> do token é o endereço público,
+      <code>http://localhost:28400/realms/lab</code> (<code>KC_HOSTNAME</code>). O backend, dentro
+      do Docker, fala com <code>keycloak:28400</code>. Se a API comparar o <code>iss</code> com o
+      endereço interno, recusa todo token com 401. Solução do lab: buscar a JWKS pelo endereço
+      interno e fixar o issuer esperado no público (<code>quarkus.oidc.token.issuer</code>).
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      Um JWT não é cifrado: qualquer um que o tenha lê os claims. Não coloque dados sensíveis no token, e
-      trate o access token como senha durante a vida dele: quem o tem, age como o usuário.
+      Um JWT não é cifrado: qualquer um que o tenha lê os claims. Não coloque dados sensíveis no
+      token, e trate o access token como senha durante a vida dele: quem o tem, age como o usuário.
     </div>
   </aside>
 </div>

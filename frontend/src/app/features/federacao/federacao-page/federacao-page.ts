@@ -49,15 +49,38 @@ export class FederacaoPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'LDAP BIND + SEARCH', cli: 'ldapsearch -H ldap://localhost:23890 -D "uid=admin,ou=people,dc=lab,dc=local" -W -b "ou=people,dc=lab,dc=local" "(uid=diego)"', descricao: 'Lido direto no diretório (lldap), sem passar pelo Keycloak.' },
-    { endpoint: 'GET /admin/realms/lab/components?type=…UserStorageProvider', cli: 'kcadm.sh get components -r lab -q type=org.keycloak.storage.UserStorageProvider', descricao: 'A configuração da federação: URL, DNs, filtro, modo de edição.' },
-    { endpoint: 'GET /admin/realms/lab/users/count?username=diego', cli: 'kcadm.sh get users/count -r lab -q username=diego', descricao: 'Conta só o banco local: a única leitura que não importa do LDAP.' },
-    { endpoint: 'POST …/user-storage/{id}/sync?action=triggerFullSync', cli: 'kcadm.sh create user-storage/{id}/sync?action=triggerFullSync -r lab', descricao: 'Importa (ou atualiza) todos os usuários do diretório.' },
-    { endpoint: 'PUT …/users/{id}/reset-password', cli: 'kcadm.sh set-password -r lab --username diego --new-password …', descricao: 'Em READ_ONLY o Keycloak recusa: a senha é do diretório.' },
+    {
+      endpoint: 'LDAP BIND + SEARCH',
+      cli: 'ldapsearch -H ldap://localhost:23890 -D "uid=admin,ou=people,dc=lab,dc=local" -W -b "ou=people,dc=lab,dc=local" "(uid=diego)"',
+      descricao: 'Lido direto no diretório (lldap), sem passar pelo Keycloak.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/components?type=…UserStorageProvider',
+      cli: 'kcadm.sh get components -r lab -q type=org.keycloak.storage.UserStorageProvider',
+      descricao: 'A configuração da federação: URL, DNs, filtro, modo de edição.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/users/count?username=diego',
+      cli: 'kcadm.sh get users/count -r lab -q username=diego',
+      descricao: 'Conta só o banco local: a única leitura que não importa do LDAP.',
+    },
+    {
+      endpoint: 'POST …/user-storage/{id}/sync?action=triggerFullSync',
+      cli: 'kcadm.sh create user-storage/{id}/sync?action=triggerFullSync -r lab',
+      descricao: 'Importa (ou atualiza) todos os usuários do diretório.',
+    },
+    {
+      endpoint: 'PUT …/users/{id}/reset-password',
+      cli: 'kcadm.sh set-password -r lab --username diego --new-password …',
+      descricao: 'Em READ_ONLY o Keycloak recusa: a senha é do diretório.',
+    },
   ];
 
   constructor() {
-    this.api.provedor().subscribe({ next: (r) => this.provedor.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.provedor().subscribe({
+      next: (r) => this.provedor.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
     this.buscarLdap();
     this.carregarFederados();
   }

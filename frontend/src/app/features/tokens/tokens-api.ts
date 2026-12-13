@@ -29,7 +29,10 @@ export class TokensApi {
   }
 
   renovar(refreshToken: string, client: ClienteComRefresh) {
-    return this.http.post<Resultado<TokensRenovados>>('/v1/tokens/renovar', { refreshToken, client });
+    return this.http.post<Resultado<TokensRenovados>>('/v1/tokens/renovar', {
+      refreshToken,
+      client,
+    });
   }
 
   revogar(token: string, tipo: TipoTokenRevogado, client: ClienteComRefresh) {

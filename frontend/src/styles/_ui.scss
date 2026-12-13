@@ -69,7 +69,10 @@
   font-size: 0.92rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.05s;
 
   &:hover:not(:disabled) {
     background: var(--superficie-2);

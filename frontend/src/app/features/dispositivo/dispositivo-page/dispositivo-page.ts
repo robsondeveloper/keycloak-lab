@@ -2,7 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ConsultaDispositivo, InicioDispositivo, SituacaoDispositivo } from '../../../core/api/modelos';
+import {
+  ConsultaDispositivo,
+  InicioDispositivo,
+  SituacaoDispositivo,
+} from '../../../core/api/modelos';
 import { TokensLab } from '../../../core/tokens/tokens-lab';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { formatarSegundos } from '../../../core/util/formatos';
@@ -23,7 +27,15 @@ const FINAIS: readonly SituacaoDispositivo[] = ['CONCLUIDO', 'EXPIRADO', 'NEGADO
 
 @Component({
   selector: 'app-dispositivo-page',
-  imports: [PaginaCabecalho, TabelaEndpoints, TabelaClaims, VisorJwt, BotaoCopiar, DatePipe, RouterLink],
+  imports: [
+    PaginaCabecalho,
+    TabelaEndpoints,
+    TabelaClaims,
+    VisorJwt,
+    BotaoCopiar,
+    DatePipe,
+    RouterLink,
+  ],
   templateUrl: './dispositivo-page.html',
   styleUrl: './dispositivo-page.scss',
   host: { class: 'pagina', 'data-tipo': 'oidc' },
@@ -48,16 +60,32 @@ export class DispositivoPage {
     return i ? ttlRestante(i.expiraEmSegundos, this.recebidoEm(), this.agora()) : 0;
   });
   protected readonly restanteTexto = computed(() => formatarSegundos(this.restante()));
-  protected readonly intervalo = computed(() => this.ultima()?.intervaloSegundos ?? this.inicio()?.intervaloSegundos ?? 5);
+  protected readonly intervalo = computed(
+    () => this.ultima()?.intervaloSegundos ?? this.inicio()?.intervaloSegundos ?? 5,
+  );
   protected readonly terminou = computed(() => {
     const u = this.ultima();
     return !!u && FINAIS.includes(u.situacao);
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST …/openid-connect/auth/device', cli: 'curl -d client_id=lab-dispositivo -d scope="openid profile" http://localhost:28400/realms/lab/protocol/openid-connect/auth/device', descricao: 'Devolve device_code (secreto, fica no aparelho), user_code (curto, para a pessoa) e a URL de verificação.' },
-    { endpoint: 'GET /realms/lab/device', cli: 'http://localhost:28400/realms/lab/device?user_code=WDJB-MJHT', descricao: 'Aberta pela pessoa em outro aparelho: digita o código, faz login e aprova.' },
-    { endpoint: 'POST …/openid-connect/token (device_code)', cli: 'curl -d grant_type=urn:ietf:params:oauth:grant-type:device_code -d device_code=… -d client_id=lab-dispositivo …/token', descricao: 'Polling: authorization_pending, slow_down, expired_token, access_denied ou os tokens.' },
+    {
+      endpoint: 'POST …/openid-connect/auth/device',
+      cli: 'curl -d client_id=lab-dispositivo -d scope="openid profile" http://localhost:28400/realms/lab/protocol/openid-connect/auth/device',
+      descricao:
+        'Devolve device_code (secreto, fica no aparelho), user_code (curto, para a pessoa) e a URL de verificação.',
+    },
+    {
+      endpoint: 'GET /realms/lab/device',
+      cli: 'http://localhost:28400/realms/lab/device?user_code=WDJB-MJHT',
+      descricao: 'Aberta pela pessoa em outro aparelho: digita o código, faz login e aprova.',
+    },
+    {
+      endpoint: 'POST …/openid-connect/token (device_code)',
+      cli: 'curl -d grant_type=urn:ietf:params:oauth:grant-type:device_code -d device_code=… -d client_id=lab-dispositivo …/token',
+      descricao:
+        'Polling: authorization_pending, slow_down, expired_token, access_denied ou os tokens.',
+    },
   ];
 
   constructor() {

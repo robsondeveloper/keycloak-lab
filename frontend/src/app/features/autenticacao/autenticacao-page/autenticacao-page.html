@@ -1,8 +1,12 @@
-<app-pagina-cabecalho tipo="mfa" caminho="/admin/realms/lab/users/:id/execute-actions-email" titulo="Autenticação forte">
+<app-pagina-cabecalho
+  tipo="mfa"
+  caminho="/admin/realms/lab/users/:id/execute-actions-email"
+  titulo="Autenticação forte"
+>
   <p>
-    Senha é só o começo. O Keycloak obriga ações no próximo login (<em>required actions</em>), manda links
-    por e-mail, pede um segundo fator (OTP ou passkey), bloqueia quem erra demais e sobe o nível de
-    autenticação só quando a operação pede (<em>step-up</em>).
+    Senha é só o começo. O Keycloak obriga ações no próximo login (<em>required actions</em>), manda
+    links por e-mail, pede um segundo fator (OTP ou passkey), bloqueia quem erra demais e sobe o
+    nível de autenticação só quando a operação pede (<em>step-up</em>).
   </p>
 </app-pagina-cabecalho>
 
@@ -17,12 +21,24 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Envie <em>atualizar senha</em> para <code>carla</code>, abra o e-mail na caixa abaixo e siga o link.</li>
-        <li>Marque <code>CONFIGURE_TOTP</code> como pendente para a <code>carla</code>, logue no <a routerLink="/fluxo-codigo">módulo 3</a> e configure um app autenticador.</li>
+        <li>
+          Envie <em>atualizar senha</em> para <code>carla</code>, abra o e-mail na caixa abaixo e
+          siga o link.
+        </li>
+        <li>
+          Marque <code>CONFIGURE_TOTP</code> como pendente para a <code>carla</code>, logue no
+          <a routerLink="/fluxo-codigo">módulo 3</a> e configure um app autenticador.
+        </li>
         <li>Erre a senha 5 vezes na tela de login e veja o bloqueio temporário aqui.</li>
-        <li>Registre uma <strong>passkey</strong> (<code>webauthn-register-passwordless</code>): WebAuthn funciona em <code>http://localhost</code>, que é contexto seguro.</li>
+        <li>
+          Registre uma <strong>passkey</strong> (<code>webauthn-register-passwordless</code>):
+          WebAuthn funciona em <code>http://localhost</code>, que é contexto seguro.
+        </li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> o step-up por <code>acr_values</code> exige um fluxo condicional (<code>lab-navegador-step-up</code>, criado pelo Preparar).</p>
+      <p class="observe">
+        <strong>Observe:</strong> o step-up por <code>acr_values</code> exige um fluxo condicional
+        (<code>lab-navegador-step-up</code>, criado pelo Preparar).
+      </p>
     </div>
 
     <div class="mensagens" aria-live="polite">
@@ -39,13 +55,21 @@
       <div class="formulario">
         <label class="campo">
           <span>Usuário</span>
-          <input type="text" list="usuarios-lab" autocomplete="off" [value]="usuarioEmail()" (input)="usuarioEmail.set(valor($event))" />
+          <input
+            type="text"
+            list="usuarios-lab"
+            autocomplete="off"
+            [value]="usuarioEmail()"
+            (input)="usuarioEmail.set(valor($event))"
+          />
         </label>
         <label class="campo">
           <span>Validade do link</span>
           <select (change)="validade.set(+valor($event))">
             @for (v of validades; track v.segundos) {
-              <option [value]="v.segundos" [selected]="v.segundos === validade()">{{ v.rotulo }}</option>
+              <option [value]="v.segundos" [selected]="v.segundos === validade()">
+                {{ v.rotulo }}
+              </option>
             }
           </select>
         </label>
@@ -54,26 +78,41 @@
         <legend>Ações</legend>
         @for (a of acoesHabilitadas(); track a.alias) {
           <label class="campo-check">
-            <input type="checkbox" [checked]="acoesEmail().includes(a.alias)" (change)="alternar('email', a.alias, $event)" />
-            <span><code>{{ a.alias }}</code> <span class="fraco">{{ a.nome }}</span></span>
+            <input
+              type="checkbox"
+              [checked]="acoesEmail().includes(a.alias)"
+              (change)="alternar('email', a.alias, $event)"
+            />
+            <span
+              ><code>{{ a.alias }}</code> <span class="fraco">{{ a.nome }}</span></span
+            >
           </label>
         }
       </fieldset>
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--tipo" (click)="enviar()" [disabled]="ocupado()">Enviar e-mail</button>
+        <button type="button" class="botao botao--tipo" (click)="enviar()" [disabled]="ocupado()">
+          Enviar e-mail
+        </button>
       </div>
       @if (envio(); as e) {
         <div class="resultado">
           <p class="resultado__rotulo">Enviado para {{ e.email }}</p>
           @if (e.mensagem; as m) {
-            <p><strong>{{ m.assunto }}</strong> <span class="fraco">de {{ m.de }}</span></p>
+            <p>
+              <strong>{{ m.assunto }}</strong> <span class="fraco">de {{ m.de }}</span>
+            </p>
           }
           @if (e.link) {
             <p class="link-acao">
-              <a class="botao botao--primario" [href]="e.link" target="_blank" rel="noopener">Abrir o link do e-mail</a>
+              <a class="botao botao--primario" [href]="e.link" target="_blank" rel="noopener"
+                >Abrir o link do e-mail</a
+              >
               <code class="quebra">{{ e.link }}</code>
             </p>
-            <p class="painel__nota">O link é um <em>action token</em> (um JWT) assinado pelo realm: vale uma vez e só até expirar.</p>
+            <p class="painel__nota">
+              O link é um <em>action token</em> (um JWT) assinado pelo realm: vale uma vez e só até
+              expirar.
+            </p>
           }
         </div>
       }
@@ -83,23 +122,43 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-caixa">Caixa do Mailpit</h2>
         <div class="acoes">
-          <a class="botao botao--mini" href="http://localhost:28025" target="_blank" rel="noopener">Abrir o Mailpit</a>
-          <button type="button" class="botao botao--mini" (click)="carregarEmails()">Atualizar</button>
-          <button type="button" class="botao botao--mini botao--perigo" (click)="limparEmails()" [disabled]="!emails()?.length || ocupado()">Esvaziar</button>
+          <a class="botao botao--mini" href="http://localhost:28025" target="_blank" rel="noopener"
+            >Abrir o Mailpit</a
+          >
+          <button type="button" class="botao botao--mini" (click)="carregarEmails()">
+            Atualizar
+          </button>
+          <button
+            type="button"
+            class="botao botao--mini botao--perigo"
+            (click)="limparEmails()"
+            [disabled]="!emails()?.length || ocupado()"
+          >
+            Esvaziar
+          </button>
         </div>
       </div>
       @if (emails(); as lista) {
         <ul class="emails">
           @for (m of lista; track m.id) {
             <li>
-              <button type="button" class="email" [class.email--aberto]="emailAberto()?.id === m.id" (click)="abrirEmail(m.id)">
+              <button
+                type="button"
+                class="email"
+                [class.email--aberto]="emailAberto()?.id === m.id"
+                (click)="abrirEmail(m.id)"
+              >
                 <span class="email__assunto">{{ m.assunto }}</span>
-                <span class="fraco">para {{ m.para.join(', ') }} · {{ formatarData(m.criadoEm) }}</span>
+                <span class="fraco"
+                  >para {{ m.para.join(', ') }} · {{ formatarData(m.criadoEm) }}</span
+                >
                 <span class="email__trecho">{{ m.trecho }}</span>
               </button>
             </li>
           } @empty {
-            <li class="vazio">Nenhum e-mail. O Keycloak manda pelo SMTP do Mailpit (<code>mailpit:1025</code>).</li>
+            <li class="vazio">
+              Nenhum e-mail. O Keycloak manda pelo SMTP do Mailpit (<code>mailpit:1025</code>).
+            </li>
           }
         </ul>
       }
@@ -111,7 +170,11 @@
             <p class="resultado__rotulo">Links</p>
             <ul class="links">
               @for (l of e.links; track l) {
-                <li><a [href]="l" target="_blank" rel="noopener"><code class="quebra">{{ l }}</code></a></li>
+                <li>
+                  <a [href]="l" target="_blank" rel="noopener"
+                    ><code class="quebra">{{ l }}</code></a
+                  >
+                </li>
               }
             </ul>
           }
@@ -125,7 +188,13 @@
         <form class="formulario" (submit)="$event.preventDefault(); carregarSeguranca()">
           <label class="campo">
             <span>Usuário</span>
-            <input type="text" list="usuarios-lab" autocomplete="off" [value]="usuarioSeguranca()" (input)="usuarioSeguranca.set(valor($event))" />
+            <input
+              type="text"
+              list="usuarios-lab"
+              autocomplete="off"
+              [value]="usuarioSeguranca()"
+              (input)="usuarioSeguranca.set(valor($event))"
+            />
           </label>
           <button type="submit" class="botao" [disabled]="ocupado()">Carregar</button>
         </form>
@@ -137,7 +206,15 @@
                 <span class="badge badge--tipo">{{ c.tipo }}</span>
                 {{ c.rotulo ?? '' }} <span class="fraco">{{ formatarData(c.criadaEm) }}</span>
                 @if (c.tipo !== 'password') {
-                  <button type="button" class="botao botao--mini botao--perigo" (click)="removerCredencial(c.id, c.tipo)" [disabled]="ocupado()" [attr.aria-label]="'Remover a credencial ' + c.tipo">Remover</button>
+                  <button
+                    type="button"
+                    class="botao botao--mini botao--perigo"
+                    (click)="removerCredencial(c.id, c.tipo)"
+                    [disabled]="ocupado()"
+                    [attr.aria-label]="'Remover a credencial ' + c.tipo"
+                  >
+                    Remover
+                  </button>
                 }
               </li>
             } @empty {
@@ -149,13 +226,26 @@
             <legend class="sr-only">Ações pendentes de {{ s.usuario }}</legend>
             @for (a of acoesHabilitadas(); track a.alias) {
               <label class="campo-check">
-                <input type="checkbox" [checked]="acoesPendentes().includes(a.alias)" (change)="alternar('pendentes', a.alias, $event)" />
-                <span><code>{{ a.alias }}</code></span>
+                <input
+                  type="checkbox"
+                  [checked]="acoesPendentes().includes(a.alias)"
+                  (change)="alternar('pendentes', a.alias, $event)"
+                />
+                <span
+                  ><code>{{ a.alias }}</code></span
+                >
               </label>
             }
           </fieldset>
           <div class="acoes acoes--rodape">
-            <button type="button" class="botao botao--tipo" (click)="salvarPendentes()" [disabled]="ocupado()">Salvar ações</button>
+            <button
+              type="button"
+              class="botao botao--tipo"
+              (click)="salvarPendentes()"
+              [disabled]="ocupado()"
+            >
+              Salvar ações
+            </button>
           </div>
         }
       </section>
@@ -165,29 +255,59 @@
         <form class="formulario" (submit)="$event.preventDefault(); consultarBloqueio()">
           <label class="campo">
             <span>Usuário</span>
-            <input type="text" list="usuarios-lab" autocomplete="off" [value]="usuarioBloqueio()" (input)="usuarioBloqueio.set(valor($event))" />
+            <input
+              type="text"
+              list="usuarios-lab"
+              autocomplete="off"
+              [value]="usuarioBloqueio()"
+              (input)="usuarioBloqueio.set(valor($event))"
+            />
           </label>
           <button type="submit" class="botao" [disabled]="ocupado()">Consultar</button>
         </form>
         @if (forcaBruta(); as f) {
           <dl class="metricas bloqueio">
-            <div><dt>Situação</dt><dd [class.bloqueado]="f.bloqueado">{{ f.bloqueado ? 'bloqueado' : 'liberado' }}</dd></div>
-            <div><dt>Falhas</dt><dd>{{ f.falhas }}</dd></div>
-            <div><dt>Última falha</dt><dd class="pequeno">{{ formatarData(f.ultimaFalha) }}</dd></div>
-            <div><dt>Último IP</dt><dd class="pequeno">{{ f.ultimoIp ?? '—' }}</dd></div>
+            <div>
+              <dt>Situação</dt>
+              <dd [class.bloqueado]="f.bloqueado">{{ f.bloqueado ? 'bloqueado' : 'liberado' }}</dd>
+            </div>
+            <div>
+              <dt>Falhas</dt>
+              <dd>{{ f.falhas }}</dd>
+            </div>
+            <div>
+              <dt>Última falha</dt>
+              <dd class="pequeno">{{ formatarData(f.ultimaFalha) }}</dd>
+            </div>
+            <div>
+              <dt>Último IP</dt>
+              <dd class="pequeno">{{ f.ultimoIp ?? '—' }}</dd>
+            </div>
           </dl>
           <div class="acoes acoes--rodape">
-            <button type="button" class="botao botao--tipo" (click)="desbloquear()" [disabled]="ocupado() || (!f.bloqueado && !f.falhas)">Desbloquear</button>
+            <button
+              type="button"
+              class="botao botao--tipo"
+              (click)="desbloquear()"
+              [disabled]="ocupado() || (!f.bloqueado && !f.falhas)"
+            >
+              Desbloquear
+            </button>
             <a class="botao" routerLink="/fluxo-codigo">Ir errar a senha →</a>
           </div>
         }
-        <p class="painel__nota">Depois de 5 falhas o Keycloak bloqueia por um tempo, mesmo com a senha certa, e a tela de login não diz por quê.</p>
+        <p class="painel__nota">
+          Depois de 5 falhas o Keycloak bloqueia por um tempo, mesmo com a senha certa, e a tela de
+          login não diz por quê.
+        </p>
       </section>
     </div>
 
     <section class="painel" aria-labelledby="titulo-step-up">
       <div class="painel__topo">
-        <h2 class="painel__titulo" id="titulo-step-up">Step-up: <code>{{ stepUp()?.alias ?? 'lab-navegador-step-up' }}</code></h2>
+        <h2 class="painel__titulo" id="titulo-step-up">
+          Step-up: <code>{{ stepUp()?.alias ?? 'lab-navegador-step-up' }}</code>
+        </h2>
         @if (stepUp(); as s) {
           <span class="painel__nota">usado por {{ s.usadoPor.join(', ') || '—' }}</span>
         }
@@ -202,7 +322,12 @@
         <ol class="execucoes">
           @for (e of s.execucoes; track $index) {
             <li [style.padding-left.px]="e.nivel * 22">
-              <span class="badge" [class.badge--tipo]="e.requisito === 'REQUIRED'" [class.badge--alerta]="e.requisito === 'CONDITIONAL'">{{ e.requisito }}</span>
+              <span
+                class="badge"
+                [class.badge--tipo]="e.requisito === 'REQUIRED'"
+                [class.badge--alerta]="e.requisito === 'CONDITIONAL'"
+                >{{ e.requisito }}</span
+              >
               <strong>{{ e.nome }}</strong>
               @if (e.provedor) {
                 <code class="fraco">{{ e.provedor }}</code>
@@ -211,10 +336,23 @@
           }
         </ol>
         <div class="acoes acoes--rodape">
-          <a class="botao" routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff', acr: 'senha' }">Login com acr=senha</a>
-          <a class="botao botao--tipo" routerLink="/fluxo-codigo" [queryParams]="{ client: 'lab-bff', acr: 'mfa' }">Login com acr=mfa (pede OTP)</a>
+          <a
+            class="botao"
+            routerLink="/fluxo-codigo"
+            [queryParams]="{ client: 'lab-bff', acr: 'senha' }"
+            >Login com acr=senha</a
+          >
+          <a
+            class="botao botao--tipo"
+            routerLink="/fluxo-codigo"
+            [queryParams]="{ client: 'lab-bff', acr: 'mfa' }"
+            >Login com acr=mfa (pede OTP)</a
+          >
         </div>
-        <p class="painel__nota">Com <code>acr=mfa</code> e sessão SSO de nível 1, o Keycloak pede só o OTP; o token volta com <code>acr: "mfa"</code>. Quem ainda não tem OTP é levado a configurar.</p>
+        <p class="painel__nota">
+          Com <code>acr=mfa</code> e sessão SSO de nível 1, o Keycloak pede só o OTP; o token volta
+          com <code>acr: "mfa"</code>. Quem ainda não tem OTP é levado a configurar.
+        </p>
       }
     </section>
 
@@ -223,15 +361,38 @@
       <div class="rolagem-x">
         <table class="tabela tabela--compacta">
           <thead>
-            <tr><th scope="col">Alias</th><th scope="col">Nome</th><th scope="col">Habilitada</th><th scope="col">Padrão p/ novos</th></tr>
+            <tr>
+              <th scope="col">Alias</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Habilitada</th>
+              <th scope="col">Padrão p/ novos</th>
+            </tr>
           </thead>
           <tbody>
             @for (a of acoes(); track a.alias) {
               <tr>
-                <th scope="row"><code>{{ a.alias }}</code></th>
+                <th scope="row">
+                  <code>{{ a.alias }}</code>
+                </th>
                 <td>{{ a.nome }}</td>
-                <td><input type="checkbox" [checked]="a.habilitada" (change)="configurar(a, 'habilitada', $event)" [disabled]="ocupado()" [attr.aria-label]="'Habilitar ' + a.alias" /></td>
-                <td><input type="checkbox" [checked]="a.padrao" (change)="configurar(a, 'padrao', $event)" [disabled]="ocupado() || !a.habilitada" [attr.aria-label]="a.alias + ' padrão para novos usuários'" /></td>
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="a.habilitada"
+                    (change)="configurar(a, 'habilitada', $event)"
+                    [disabled]="ocupado()"
+                    [attr.aria-label]="'Habilitar ' + a.alias"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="a.padrao"
+                    (change)="configurar(a, 'padrao', $event)"
+                    [disabled]="ocupado() || !a.habilitada"
+                    [attr.aria-label]="a.alias + ' padrão para novos usuários'"
+                  />
+                </td>
               </tr>
             }
           </tbody>
@@ -245,46 +406,54 @@
 
     <h3>Required actions</h3>
     <p>
-      Tarefas que a pessoa precisa cumprir antes de terminar o login: trocar a senha, confirmar o e-mail,
-      configurar OTP, registrar uma passkey, aceitar termos. Podem ser marcadas pelo admin, por e-mail
-      (<em>execute-actions-email</em>) ou ser padrão para todo usuário novo.
+      Tarefas que a pessoa precisa cumprir antes de terminar o login: trocar a senha, confirmar o
+      e-mail, configurar OTP, registrar uma passkey, aceitar termos. Podem ser marcadas pelo admin,
+      por e-mail (<em>execute-actions-email</em>) ou ser padrão para todo usuário novo.
     </p>
 
     <h3>Link por e-mail</h3>
     <p>
-      O link carrega um <strong>action token</strong>: um JWT assinado pelo realm com o usuário, as ações e
-      o prazo. Quem tem o link cumpre as ações sem senha, por isso ele é de uso único e curto.
+      O link carrega um <strong>action token</strong>: um JWT assinado pelo realm com o usuário, as
+      ações e o prazo. Quem tem o link cumpre as ações sem senha, por isso ele é de uso único e
+      curto.
     </p>
 
     <h3>Segundo fator</h3>
     <ul>
-      <li><strong>OTP (TOTP, RFC 6238)</strong>: código de 6 dígitos que muda a cada 30 s, gerado de um segredo compartilhado no QR code.</li>
-      <li><strong>Passkeys (WebAuthn)</strong>: par de chaves no aparelho; o servidor só guarda a pública. Resiste a phishing porque a chave é ligada ao domínio. Exige contexto seguro: HTTPS ou <code>localhost</code>.</li>
+      <li>
+        <strong>OTP (TOTP, RFC 6238)</strong>: código de 6 dígitos que muda a cada 30 s, gerado de
+        um segredo compartilhado no QR code.
+      </li>
+      <li>
+        <strong>Passkeys (WebAuthn)</strong>: par de chaves no aparelho; o servidor só guarda a
+        pública. Resiste a phishing porque a chave é ligada ao domínio. Exige contexto seguro: HTTPS
+        ou <code>localhost</code>.
+      </li>
     </ul>
 
     <h3>Força bruta</h3>
     <p>
-      Depois de N falhas, o usuário fica bloqueado por um tempo que cresce a cada nova rodada (ou de vez,
-      no modo permanente). O bloqueio é por usuário, não por IP: um atacante pode bloquear a vítima de
-      propósito, por isso o temporário costuma ser a escolha.
+      Depois de N falhas, o usuário fica bloqueado por um tempo que cresce a cada nova rodada (ou de
+      vez, no modo permanente). O bloqueio é por usuário, não por IP: um atacante pode bloquear a
+      vítima de propósito, por isso o temporário costuma ser a escolha.
     </p>
 
     <h3>Step-up e ACR</h3>
     <p>
       O client pede um nível com <code>acr_values</code> (ou o claim <code>acr</code> em
-      <code>claims</code>). O fluxo condicional usa <em>Condition - level of authentication</em>: nível 1
-      pede senha; nível 2 pede também OTP. O mapa <code>acr.loa.map</code> traduz nomes
-      (<code>senha</code>, <code>mfa</code>) em níveis, e o token volta com o <code>acr</code> alcançado
-      para a API conferir.
+      <code>claims</code>). O fluxo condicional usa <em>Condition - level of authentication</em>:
+      nível 1 pede senha; nível 2 pede também OTP. O mapa <code>acr.loa.map</code> traduz nomes
+      (<code>senha</code>, <code>mfa</code>) em níveis, e o token volta com o
+      <code>acr</code> alcançado para a API conferir.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      O Mailpit engole todo e-mail do lab. Em produção, o SMTP é real e precisa de SPF, DKIM e DMARC, ou os
-      links de redefinição de senha caem no spam. E o link de ação é uma credencial: quem lê a caixa da
-      pessoa redefine a senha dela.
+      O Mailpit engole todo e-mail do lab. Em produção, o SMTP é real e precisa de SPF, DKIM e
+      DMARC, ou os links de redefinição de senha caem no spam. E o link de ação é uma credencial:
+      quem lê a caixa da pessoa redefine a senha dela.
     </div>
   </aside>
 </div>

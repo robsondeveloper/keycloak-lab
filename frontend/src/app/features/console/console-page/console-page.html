@@ -1,8 +1,8 @@
 <app-pagina-cabecalho tipo="api" caminho="/admin/realms/lab/*" titulo="Console da Admin API">
   <p>
     Tudo o que o console admin nativo, o <code>kcadm.sh</code> e este lab fazem passa pela mesma
-    <strong>Admin REST API</strong>. Aqui você chama qualquer endpoint dela (ou de protocolo) com o token
-    do admin, ou com um token colado para ver o que um usuário comum consegue.
+    <strong>Admin REST API</strong>. Aqui você chama qualquer endpoint dela (ou de protocolo) com o
+    token do admin, ou com um token colado para ver o que um usuário comum consegue.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,10 +12,19 @@
       <strong>Experimente</strong>
       <ol>
         <li>Rode <code>GET /admin/realms/lab/users?search=a</code>.</li>
-        <li>Repita a mesma chamada com o <code>kcadm.sh</code> que aparece no terminal (<code>docker exec -it keycloak-lab-keycloak bash</code>).</li>
-        <li>Chame a Admin API com o token do último login: <code>403</code>, porque o usuário não tem papéis de <code>realm-management</code>.</li>
+        <li>
+          Repita a mesma chamada com o <code>kcadm.sh</code> que aparece no terminal (<code
+            >docker exec -it keycloak-lab-keycloak bash</code
+          >).
+        </li>
+        <li>
+          Chame a Admin API com o token do último login: <code>403</code>, porque o usuário não tem
+          papéis de <code>realm-management</code>.
+        </li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> o console admin nativo é só um cliente dessa mesma API.</p>
+      <p class="observe">
+        <strong>Observe:</strong> o console admin nativo é só um cliente dessa mesma API.
+      </p>
     </div>
 
     <section class="painel" aria-labelledby="titulo-exemplos">
@@ -46,7 +55,14 @@
           </label>
           <label class="campo campo--largo">
             <span>Caminho no Keycloak</span>
-            <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="pedidoForm.caminho" [attr.aria-invalid]="pedidoForm.caminho().touched() && pedidoForm.caminho().invalid()" />
+            <input
+              type="text"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              [formField]="pedidoForm.caminho"
+              [attr.aria-invalid]="pedidoForm.caminho().touched() && pedidoForm.caminho().invalid()"
+            />
           </label>
           <label class="campo">
             <span>Corpo</span>
@@ -58,13 +74,26 @@
         </div>
         @if (pedido().metodo === 'POST' || pedido().metodo === 'PUT') {
           <label class="campo campo--largo">
-            <span>Corpo ({{ pedido().formato === 'JSON' ? 'JSON' : 'chave=valor&chave=valor' }})</span>
-            <textarea class="textarea-mono" rows="6" spellcheck="false" [formField]="pedidoForm.corpo"></textarea>
+            <span
+              >Corpo ({{ pedido().formato === 'JSON' ? 'JSON' : 'chave=valor&chave=valor' }})</span
+            >
+            <textarea
+              class="textarea-mono"
+              rows="6"
+              spellcheck="false"
+              [formField]="pedidoForm.corpo"
+            ></textarea>
           </label>
         }
         <label class="campo campo--largo">
           <span>Token (vazio = admin do master)</span>
-          <textarea class="textarea-mono" rows="2" spellcheck="false" [formField]="pedidoForm.token" [attr.aria-invalid]="pedidoForm.token().touched() && pedidoForm.token().invalid()"></textarea>
+          <textarea
+            class="textarea-mono"
+            rows="2"
+            spellcheck="false"
+            [formField]="pedidoForm.token"
+            [attr.aria-invalid]="pedidoForm.token().touched() && pedidoForm.token().invalid()"
+          ></textarea>
         </label>
         @for (campo of [pedidoForm.caminho, pedidoForm.token]; track $index) {
           @if (campo().touched()) {
@@ -74,10 +103,25 @@
           }
         }
         <div class="acoes">
-          <button type="submit" class="botao botao--tipo" [disabled]="ocupado()">{{ ocupado() ? 'Enviando…' : 'Enviar' }}</button>
-          <button type="button" class="botao" (click)="usarTokenDoLogin()" [disabled]="!tokensLab.accessToken()">Usar o token do último login</button>
+          <button type="submit" class="botao botao--tipo" [disabled]="ocupado()">
+            {{ ocupado() ? 'Enviando…' : 'Enviar' }}
+          </button>
+          <button
+            type="button"
+            class="botao"
+            (click)="usarTokenDoLogin()"
+            [disabled]="!tokensLab.accessToken()"
+          >
+            Usar o token do último login
+          </button>
           @if (pedido().token) {
-            <button type="button" class="botao botao--fantasma" (click)="pedido.update((p) => ({ ...p, token: '' }))">Voltar ao admin</button>
+            <button
+              type="button"
+              class="botao botao--fantasma"
+              (click)="pedido.update((p) => ({ ...p, token: '' }))"
+            >
+              Voltar ao admin
+            </button>
           }
         </div>
       </form>
@@ -113,8 +157,12 @@
           @for (h of historico(); track $index) {
             <li>
               <button type="button" class="exemplo" (click)="repetir(h)">
-                <span class="status-http" [attr.data-faixa]="faixaStatus(h.status)">{{ h.status }}</span>
-                <span class="metodo" [attr.data-metodo]="h.pedido.metodo">{{ h.pedido.metodo }}</span>
+                <span class="status-http" [attr.data-faixa]="faixaStatus(h.status)">{{
+                  h.status
+                }}</span>
+                <span class="metodo" [attr.data-metodo]="h.pedido.metodo">{{
+                  h.pedido.metodo
+                }}</span>
                 <code class="quebra">{{ h.pedido.caminho }}</code>
                 @if (h.pedido.token) {
                   <span class="fraco">token {{ mascarar(h.pedido.token) }}</span>
@@ -132,28 +180,33 @@
 
     <h3>Uma API para tudo</h3>
     <p>
-      A Admin REST API fica em <code>/admin/realms/{{ '{' }}realm{{ '}' }}/…</code>: usuários, grupos, clients, papéis,
-      fluxos, eventos, sessões, federação. O console web (<code>/admin</code>) é uma SPA que chama essa
-      API com o token de quem está logado nele, e o <code>kcadm.sh</code> é uma CLI que faz o mesmo.
+      A Admin REST API fica em <code>/admin/realms/{{ '{' }}realm{{ '}' }}/…</code>: usuários,
+      grupos, clients, papéis, fluxos, eventos, sessões, federação. O console web
+      (<code>/admin</code>) é uma SPA que chama essa API com o token de quem está logado nele, e o
+      <code>kcadm.sh</code> é uma CLI que faz o mesmo.
     </p>
 
     <h3>Quem pode chamar</h3>
     <p>
       O token precisa ter papéis do client <code>realm-management</code> (<code>view-users</code>,
-      <code>manage-clients</code>…) no realm alvo, ou ser de um admin do <code>master</code>. Um token de
-      usuário comum recebe <code>403</code>. Para automação, crie um client com conta de serviço e só os
-      papéis necessários, em vez de usar o admin.
+      <code>manage-clients</code>…) no realm alvo, ou ser de um admin do <code>master</code>. Um
+      token de usuário comum recebe <code>403</code>. Para automação, crie um client com conta de
+      serviço e só os papéis necessários, em vez de usar o admin.
     </p>
 
     <h3>Endpoints de protocolo</h3>
     <p>
-      Os caminhos <code>/realms/lab/protocol/openid-connect/*</code> não são admin: são o OAuth/OIDC em si.
-      Use o formato <code>form-urlencoded</code> para o token endpoint, a introspecção e a revogação.
+      Os caminhos <code>/realms/lab/protocol/openid-connect/*</code> não são admin: são o OAuth/OIDC
+      em si. Use o formato <code>form-urlencoded</code> para o token endpoint, a introspecção e a
+      revogação.
     </p>
 
     <h3>O que o lab bloqueia</h3>
     <ul>
-      <li><code>DELETE /admin/realms/{{ '{' }}realm{{ '}' }}</code>: use <em>Recriar</em> no Início.</li>
+      <li>
+        <code>DELETE /admin/realms/{{ '{' }}realm{{ '}' }}</code
+        >: use <em>Recriar</em> no Início.
+      </li>
       <li>Qualquer escrita em <code>/admin/realms/master/**</code>.</li>
       <li><code>POST /admin/realms</code> e <code>partial-import</code>.</li>
     </ul>
@@ -163,8 +216,8 @@
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
       O console admin e a Admin API não devem ficar expostos na internet. Em produção, publique só
-      <code>/realms/…</code> e <code>/resources/…</code> no proxy reverso e deixe <code>/admin</code> numa rede
-      interna (opção <code>KC_HOSTNAME_ADMIN</code>).
+      <code>/realms/…</code> e <code>/resources/…</code> no proxy reverso e deixe
+      <code>/admin</code> numa rede interna (opção <code>KC_HOSTNAME_ADMIN</code>).
     </div>
   </aside>
 </div>

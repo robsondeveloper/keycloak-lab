@@ -1,14 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, email, form, minLength, pattern, required, submit } from '@angular/forms/signals';
+import {
+  FormField,
+  email,
+  form,
+  minLength,
+  pattern,
+  required,
+  submit,
+} from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import {
-  Grupo,
-  MapperDepartamento,
-  Papel,
-  TokenExemplo,
-  Usuario,
-} from '../../../core/api/modelos';
+import { Grupo, MapperDepartamento, Papel, TokenExemplo, Usuario } from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { PaginaCabecalho } from '../../../shared/ui/pagina-cabecalho/pagina-cabecalho';
 import { TabelaClaims } from '../../../shared/ui/tabela-claims/tabela-claims';
@@ -64,10 +66,17 @@ export class UsuariosPage {
   protected readonly aviso = signal<string | null>(null);
   protected readonly ocupado = signal(false);
 
-  protected readonly novo = signal<NovoUsuarioForm>({ usuario: '', email: '', senha: '', grupo: '/clientes' });
+  protected readonly novo = signal<NovoUsuarioForm>({
+    usuario: '',
+    email: '',
+    senha: '',
+    grupo: '/clientes',
+  });
   protected readonly novoForm = form(this.novo, (n) => {
     required(n.usuario, { message: 'Informe o usuário' });
-    pattern(n.usuario, /^[a-z0-9][a-z0-9._-]{1,39}$/, { message: 'Use 2 a 40 minúsculas, números, ponto, _ ou -' });
+    pattern(n.usuario, /^[a-z0-9][a-z0-9._-]{1,39}$/, {
+      message: 'Use 2 a 40 minúsculas, números, ponto, _ ou -',
+    });
     required(n.email, { message: 'Informe o e-mail' });
     email(n.email, { message: 'E-mail inválido' });
     required(n.senha, { message: 'Informe a senha' });
@@ -76,19 +85,45 @@ export class UsuariosPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /admin/realms/lab/users', cli: 'kcadm.sh get users -r lab', descricao: 'Lista usuários (com federação, também importa do LDAP).' },
-    { endpoint: 'POST /admin/realms/lab/users', cli: 'kcadm.sh create users -r lab -s username=… -s enabled=true', descricao: 'Cria o usuário; a senha vai em credentials ou depois em reset-password.' },
-    { endpoint: 'PUT …/users/{id}/groups/{grupoId}', cli: 'kcadm.sh update users/{id}/groups/{grupoId} -r lab -n', descricao: 'Coloca no grupo: herda os papéis do grupo.' },
-    { endpoint: 'POST …/users/{id}/role-mappings/realm', cli: 'kcadm.sh add-roles -r lab --uusername carla --rolename vendedor', descricao: 'Dá um papel do realm diretamente.' },
-    { endpoint: 'GET …/clients/{id}/evaluate-scopes/generate-example-access-token', cli: 'kcadm.sh get clients/{id}/evaluate-scopes/generate-example-access-token -r lab -q userId=…', descricao: 'O token que SERIA emitido agora (o “Evaluate” do console).' },
-    { endpoint: 'POST …/client-scopes/{id}/protocol-mappers/models', cli: 'kcadm.sh create client-scopes/{id}/protocol-mappers/models -r lab -f mapper.json', descricao: 'Cria um mapper: atributo do usuário → claim.' },
+    {
+      endpoint: 'GET /admin/realms/lab/users',
+      cli: 'kcadm.sh get users -r lab',
+      descricao: 'Lista usuários (com federação, também importa do LDAP).',
+    },
+    {
+      endpoint: 'POST /admin/realms/lab/users',
+      cli: 'kcadm.sh create users -r lab -s username=… -s enabled=true',
+      descricao: 'Cria o usuário; a senha vai em credentials ou depois em reset-password.',
+    },
+    {
+      endpoint: 'PUT …/users/{id}/groups/{grupoId}',
+      cli: 'kcadm.sh update users/{id}/groups/{grupoId} -r lab -n',
+      descricao: 'Coloca no grupo: herda os papéis do grupo.',
+    },
+    {
+      endpoint: 'POST …/users/{id}/role-mappings/realm',
+      cli: 'kcadm.sh add-roles -r lab --uusername carla --rolename vendedor',
+      descricao: 'Dá um papel do realm diretamente.',
+    },
+    {
+      endpoint: 'GET …/clients/{id}/evaluate-scopes/generate-example-access-token',
+      cli: 'kcadm.sh get clients/{id}/evaluate-scopes/generate-example-access-token -r lab -q userId=…',
+      descricao: 'O token que SERIA emitido agora (o “Evaluate” do console).',
+    },
+    {
+      endpoint: 'POST …/client-scopes/{id}/protocol-mappers/models',
+      cli: 'kcadm.sh create client-scopes/{id}/protocol-mappers/models -r lab -f mapper.json',
+      descricao: 'Cria um mapper: atributo do usuário → claim.',
+    },
   ];
 
   constructor() {
     this.carregar();
     this.api.grupos().subscribe({ next: (r) => this.grupos.set(r.dados), error: () => undefined });
     this.api.papeis().subscribe({ next: (r) => this.papeis.set(r.dados), error: () => undefined });
-    this.api.mapperDepartamento().subscribe({ next: (r) => this.mapper.set(r.dados), error: () => undefined });
+    this.api
+      .mapperDepartamento()
+      .subscribe({ next: (r) => this.mapper.set(r.dados), error: () => undefined });
   }
 
   protected carregar(): void {
@@ -142,7 +177,9 @@ export class UsuariosPage {
       const r = await firstValueFrom(this.api.entrarNoGrupo(u.id, grupo.id));
       this.atualizarUsuario(r.dados);
       this.grupoParaEntrar.set('');
-      this.aviso.set(`${u.usuario} entrou em ${grupo.caminho}${grupo.papeisRealm.length ? ' e herdou ' + grupo.papeisRealm.join(', ') : ''}. Gere um token para ver.`);
+      this.aviso.set(
+        `${u.usuario} entrou em ${grupo.caminho}${grupo.papeisRealm.length ? ' e herdou ' + grupo.papeisRealm.join(', ') : ''}. Gere um token para ver.`,
+      );
       this.tokenExemplo.set(null);
     });
   }
@@ -183,7 +220,9 @@ export class UsuariosPage {
     void this.executar(async () => {
       const r = await firstValueFrom(this.api.tirarPapel(u.id, papel));
       this.atualizarUsuario(r.dados);
-      this.aviso.set(`Papel ${papel} removido de ${u.usuario} (papéis herdados de grupos continuam).`);
+      this.aviso.set(
+        `Papel ${papel} removido de ${u.usuario} (papéis herdados de grupos continuam).`,
+      );
       this.tokenExemplo.set(null);
     });
   }
@@ -219,7 +258,11 @@ export class UsuariosPage {
       const r = await firstValueFrom(this.api.ligarMapperDepartamento(!m.ligado));
       this.mapper.set(r.dados);
       this.tokenExemplo.set(null);
-      this.aviso.set(r.dados.ligado ? 'Mapper criado: departamento vai para o access token.' : 'Mapper removido.');
+      this.aviso.set(
+        r.dados.ligado
+          ? 'Mapper criado: departamento vai para o access token.'
+          : 'Mapper removido.',
+      );
     });
   }
 
@@ -249,7 +292,12 @@ export class UsuariosPage {
       const n = this.novo();
       await this.executar(async () => {
         const r = await firstValueFrom(
-          this.api.criar({ usuario: n.usuario, email: n.email, senha: n.senha, grupo: n.grupo || null }),
+          this.api.criar({
+            usuario: n.usuario,
+            email: n.email,
+            senha: n.senha,
+            grupo: n.grupo || null,
+          }),
         );
         this.usuarios.update((lista) => [...(lista ?? []), r.dados]);
         this.selecionar(r.dados);

@@ -53,19 +53,45 @@ export class EventosPage {
   protected readonly tipoLogin = signal('');
   protected readonly usuarioLogin = signal('');
 
-  protected readonly usuariosComSessao = computed(() => [...new Set((this.sessoes() ?? []).map((s) => s.usuario))]);
+  protected readonly usuariosComSessao = computed(() => [
+    ...new Set((this.sessoes() ?? []).map((s) => s.usuario)),
+  ]);
 
   protected readonly erro = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
   protected readonly ocupado = signal(false);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /admin/realms/lab/clients/{id}/user-sessions', cli: 'kcadm.sh get clients/{id}/user-sessions -r lab', descricao: 'Sessões SSO que passaram por um client.' },
-    { endpoint: 'DELETE /admin/realms/lab/sessions/{id}', cli: 'kcadm.sh delete sessions/{id} -r lab', descricao: 'Derruba uma sessão. O Keycloak avisa os clients com backchannel logout.' },
-    { endpoint: 'POST …/users/{id}/logout', cli: 'kcadm.sh create users/{id}/logout -r lab -n', descricao: 'Encerra todas as sessões do usuário.' },
-    { endpoint: 'POST /v1/fluxos/backchannel-logout', cli: '(chamado pelo Keycloak) logout_token=eyJ…', descricao: 'O Keycloak avisa o backend, por trás do navegador, que a sessão acabou.' },
-    { endpoint: 'GET /admin/realms/lab/events?type=LOGIN', cli: 'kcadm.sh get events -r lab -q type=LOGIN', descricao: 'Eventos de usuário: logins, erros, trocas de code, renovações.' },
-    { endpoint: 'GET /admin/realms/lab/admin-events', cli: 'kcadm.sh get admin-events -r lab', descricao: 'Tudo o que foi mudado pela Admin API, com autor e representação.' },
+    {
+      endpoint: 'GET /admin/realms/lab/clients/{id}/user-sessions',
+      cli: 'kcadm.sh get clients/{id}/user-sessions -r lab',
+      descricao: 'Sessões SSO que passaram por um client.',
+    },
+    {
+      endpoint: 'DELETE /admin/realms/lab/sessions/{id}',
+      cli: 'kcadm.sh delete sessions/{id} -r lab',
+      descricao: 'Derruba uma sessão. O Keycloak avisa os clients com backchannel logout.',
+    },
+    {
+      endpoint: 'POST …/users/{id}/logout',
+      cli: 'kcadm.sh create users/{id}/logout -r lab -n',
+      descricao: 'Encerra todas as sessões do usuário.',
+    },
+    {
+      endpoint: 'POST /v1/fluxos/backchannel-logout',
+      cli: '(chamado pelo Keycloak) logout_token=eyJ…',
+      descricao: 'O Keycloak avisa o backend, por trás do navegador, que a sessão acabou.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/events?type=LOGIN',
+      cli: 'kcadm.sh get events -r lab -q type=LOGIN',
+      descricao: 'Eventos de usuário: logins, erros, trocas de code, renovações.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/admin-events',
+      cli: 'kcadm.sh get admin-events -r lab',
+      descricao: 'Tudo o que foi mudado pela Admin API, com autor e representação.',
+    },
   ];
 
   constructor() {
@@ -91,7 +117,9 @@ export class EventosPage {
     fonte.onmessage = (mensagem: MessageEvent<string>) => {
       try {
         const evento = JSON.parse(mensagem.data) as LogoutRecebido;
-        this.recebidos.update((lista) => [evento, ...lista.filter((e) => e.id !== evento.id)].slice(0, 50));
+        this.recebidos.update((lista) =>
+          [evento, ...lista.filter((e) => e.id !== evento.id)].slice(0, 50),
+        );
         this.terminal.registrar({
           metodo: 'SSE',
           url: URL_FLUXO_BACKCHANNEL,
@@ -126,7 +154,10 @@ export class EventosPage {
   }
 
   protected carregarSessoes(): void {
-    this.api.sessoes().subscribe({ next: (r) => this.sessoes.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.sessoes().subscribe({
+      next: (r) => this.sessoes.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected carregarLogin(evento?: Event): void {
@@ -138,7 +169,10 @@ export class EventosPage {
   }
 
   protected carregarAdmin(): void {
-    this.api.admin().subscribe({ next: (r) => this.eventosAdmin.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.admin().subscribe({
+      next: (r) => this.eventosAdmin.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected derrubar(sessao: Sessao): void {

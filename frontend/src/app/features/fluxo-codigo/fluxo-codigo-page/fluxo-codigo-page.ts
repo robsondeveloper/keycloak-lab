@@ -40,7 +40,15 @@ const CLAIMS_COMPARADOS = ['typ', 'aud', 'azp', 'nonce', 'acr', 'scope', 'sid', 
 
 @Component({
   selector: 'app-fluxo-codigo-page',
-  imports: [PaginaCabecalho, TabelaEndpoints, FormField, BotaoCopiar, VisorJwt, TabelaClaims, RouterLink],
+  imports: [
+    PaginaCabecalho,
+    TabelaEndpoints,
+    FormField,
+    BotaoCopiar,
+    VisorJwt,
+    TabelaClaims,
+    RouterLink,
+  ],
   templateUrl: './fluxo-codigo-page.html',
   styleUrl: './fluxo-codigo-page.scss',
   host: { class: 'pagina', 'data-tipo': 'oidc' },
@@ -69,7 +77,9 @@ export class FluxoCodigoPage {
   });
   protected readonly pedidoForm = form(this.pedido, (p) => {
     required(p.escopo, { message: 'Informe ao menos o escopo openid' });
-    pattern(p.escopo, /(^|\s)openid(\s|$)/, { message: 'Sem "openid" não é OIDC: não vem ID token' });
+    pattern(p.escopo, /(^|\s)openid(\s|$)/, {
+      message: 'Sem "openid" não é OIDC: não vem ID token',
+    });
   });
 
   protected readonly inicio = signal<InicioFluxo | null>(null);
@@ -89,7 +99,8 @@ export class FluxoCodigoPage {
   protected readonly comparacaoClaims = computed(() => {
     const r = this.resultado();
     if (!r?.claimsAccess) return [];
-    const texto = (v: unknown) => (v === undefined ? '—' : typeof v === 'string' ? v : JSON.stringify(v));
+    const texto = (v: unknown) =>
+      v === undefined ? '—' : typeof v === 'string' ? v : JSON.stringify(v);
     return CLAIMS_COMPARADOS.map((nome) => ({
       nome,
       access: texto(r.claimsAccess?.[nome]),
@@ -98,9 +109,21 @@ export class FluxoCodigoPage {
   });
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /realms/lab/protocol/openid-connect/auth', cli: 'http://localhost:28400/realms/lab/protocol/openid-connect/auth?client_id=lab-spa&response_type=code&…', descricao: 'Aberto pelo navegador: tela de login. Devolve o code ao redirect_uri.' },
-    { endpoint: 'GET /v1/fluxos/callback', cli: 'http://localhost:24400/v1/fluxos/callback?code=…&state=…&iss=…', descricao: 'Redirect URI do lab: o backend confere state e iss e troca o code.' },
-    { endpoint: 'POST /realms/lab/protocol/openid-connect/token', cli: 'curl -X POST …/token -d grant_type=authorization_code -d code=… -d code_verifier=… -d client_id=lab-spa', descricao: 'Troca code + code_verifier por access, ID e refresh token.' },
+    {
+      endpoint: 'GET /realms/lab/protocol/openid-connect/auth',
+      cli: 'http://localhost:28400/realms/lab/protocol/openid-connect/auth?client_id=lab-spa&response_type=code&…',
+      descricao: 'Aberto pelo navegador: tela de login. Devolve o code ao redirect_uri.',
+    },
+    {
+      endpoint: 'GET /v1/fluxos/callback',
+      cli: 'http://localhost:24400/v1/fluxos/callback?code=…&state=…&iss=…',
+      descricao: 'Redirect URI do lab: o backend confere state e iss e troca o code.',
+    },
+    {
+      endpoint: 'POST /realms/lab/protocol/openid-connect/token',
+      cli: 'curl -X POST …/token -d grant_type=authorization_code -d code=… -d code_verifier=… -d client_id=lab-spa',
+      descricao: 'Troca code + code_verifier por access, ID e refresh token.',
+    },
   ];
 
   constructor() {
@@ -200,9 +223,12 @@ export class FluxoCodigoPage {
     this.erro.set(null);
     this.aviso.set(null);
     this.api.callbackAdulterado(adulterado).subscribe({
-      next: () => this.erro.set('O backend aceitou um state adulterado — isso não deveria acontecer.'),
+      next: () =>
+        this.erro.set('O backend aceitou um state adulterado — isso não deveria acontecer.'),
       error: (e) =>
-        this.aviso.set(`Recusado, como esperado: ${mensagemDeErro(e)} (state enviado: ${adulterado}).`),
+        this.aviso.set(
+          `Recusado, como esperado: ${mensagemDeErro(e)} (state enviado: ${adulterado}).`,
+        ),
     });
   }
 

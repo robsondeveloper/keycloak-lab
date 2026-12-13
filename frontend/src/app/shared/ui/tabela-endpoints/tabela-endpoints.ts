@@ -25,8 +25,12 @@ export interface EndpointDoc {
         <tbody>
           @for (item of endpoints(); track item.endpoint) {
             <tr>
-              <td><code>{{ item.endpoint }}</code></td>
-              <td><code class="cli">{{ item.cli }}</code></td>
+              <td>
+                <code>{{ item.endpoint }}</code>
+              </td>
+              <td>
+                <code class="cli">{{ item.cli }}</code>
+              </td>
               <td>{{ item.descricao }}</td>
             </tr>
           }

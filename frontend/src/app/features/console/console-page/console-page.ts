@@ -31,18 +31,91 @@ interface Historico {
 }
 
 const EXEMPLOS: Exemplo[] = [
-  { rotulo: 'Usuários com “a”', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/users?search=a', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Contar usuários', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/users/count', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Client lab-bff', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/clients?clientId=lab-bff', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Papéis do realm', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/roles', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Grupos', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/groups', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Últimos logins', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/events?type=LOGIN&max=10', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Fluxos de autenticação', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/authentication/flows', formato: 'JSON', corpo: '' } },
-  { rotulo: 'Discovery', pedido: { metodo: 'GET', caminho: '/realms/lab/.well-known/openid-configuration', formato: 'JSON', corpo: '' } },
-  { rotulo: 'UserInfo (token do login)', pedido: { metodo: 'GET', caminho: '/realms/lab/protocol/openid-connect/userinfo', formato: 'JSON', corpo: '' }, comToken: true },
-  { rotulo: 'Admin API com token de usuário', pedido: { metodo: 'GET', caminho: '/admin/realms/lab/users', formato: 'JSON', corpo: '' }, comToken: true },
-  { rotulo: 'Atualizar e-mail da carla (busque o id antes)', pedido: { metodo: 'PUT', caminho: '/admin/realms/lab/users/ID-DA-CARLA', formato: 'JSON', corpo: '{\n  "email": "carla.nova@lab.local"\n}' } },
-  { rotulo: 'Bloqueado: apagar o realm', pedido: { metodo: 'DELETE', caminho: '/admin/realms/lab', formato: 'JSON', corpo: '' } },
+  {
+    rotulo: 'Usuários com “a”',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/admin/realms/lab/users?search=a',
+      formato: 'JSON',
+      corpo: '',
+    },
+  },
+  {
+    rotulo: 'Contar usuários',
+    pedido: { metodo: 'GET', caminho: '/admin/realms/lab/users/count', formato: 'JSON', corpo: '' },
+  },
+  {
+    rotulo: 'Client lab-bff',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/admin/realms/lab/clients?clientId=lab-bff',
+      formato: 'JSON',
+      corpo: '',
+    },
+  },
+  {
+    rotulo: 'Papéis do realm',
+    pedido: { metodo: 'GET', caminho: '/admin/realms/lab/roles', formato: 'JSON', corpo: '' },
+  },
+  {
+    rotulo: 'Grupos',
+    pedido: { metodo: 'GET', caminho: '/admin/realms/lab/groups', formato: 'JSON', corpo: '' },
+  },
+  {
+    rotulo: 'Últimos logins',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/admin/realms/lab/events?type=LOGIN&max=10',
+      formato: 'JSON',
+      corpo: '',
+    },
+  },
+  {
+    rotulo: 'Fluxos de autenticação',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/admin/realms/lab/authentication/flows',
+      formato: 'JSON',
+      corpo: '',
+    },
+  },
+  {
+    rotulo: 'Discovery',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/realms/lab/.well-known/openid-configuration',
+      formato: 'JSON',
+      corpo: '',
+    },
+  },
+  {
+    rotulo: 'UserInfo (token do login)',
+    pedido: {
+      metodo: 'GET',
+      caminho: '/realms/lab/protocol/openid-connect/userinfo',
+      formato: 'JSON',
+      corpo: '',
+    },
+    comToken: true,
+  },
+  {
+    rotulo: 'Admin API com token de usuário',
+    pedido: { metodo: 'GET', caminho: '/admin/realms/lab/users', formato: 'JSON', corpo: '' },
+    comToken: true,
+  },
+  {
+    rotulo: 'Atualizar e-mail da carla (busque o id antes)',
+    pedido: {
+      metodo: 'PUT',
+      caminho: '/admin/realms/lab/users/ID-DA-CARLA',
+      formato: 'JSON',
+      corpo: '{\n  "email": "carla.nova@lab.local"\n}',
+    },
+  },
+  {
+    rotulo: 'Bloqueado: apagar o realm',
+    pedido: { metodo: 'DELETE', caminho: '/admin/realms/lab', formato: 'JSON', corpo: '' },
+  },
 ];
 
 const METODOS: MetodoConsole[] = ['GET', 'POST', 'PUT', 'DELETE'];
@@ -66,8 +139,12 @@ export class ConsolePage {
   protected readonly pedido = signal<PedidoConsole>({ ...EXEMPLOS[0].pedido, token: '' });
   protected readonly pedidoForm = form(this.pedido, (p) => {
     required(p.caminho, { message: 'Informe o caminho' });
-    pattern(p.caminho, /^\/(admin|realms)\/\S*$/, { message: 'Comece com /admin/ ou /realms/ (ex.: /admin/realms/lab/users)' });
-    pattern(p.token, /^$|^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/, { message: 'Cole um JWT (três partes separadas por ponto) ou deixe vazio' });
+    pattern(p.caminho, /^\/(admin|realms)\/\S*$/, {
+      message: 'Comece com /admin/ ou /realms/ (ex.: /admin/realms/lab/users)',
+    });
+    pattern(p.token, /^$|^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/, {
+      message: 'Cole um JWT (três partes separadas por ponto) ou deixe vazio',
+    });
   });
 
   protected readonly resposta = signal<ConsoleResposta | null>(null);
@@ -76,11 +153,32 @@ export class ConsolePage {
   protected readonly ocupado = signal(false);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST /realms/master/protocol/openid-connect/token', cli: 'kcadm.sh config credentials --server http://localhost:28400 --realm master --user admin', descricao: 'Token do admin (client admin-cli). O kcadm.sh guarda em ~/.keycloak/kcadm.config.' },
-    { endpoint: 'GET /admin/realms/lab/users?search=a', cli: 'kcadm.sh get users -r lab -q search=a', descricao: 'Busca por nome, e-mail ou usuário.' },
-    { endpoint: 'PUT /admin/realms/lab/users/{id}', cli: 'kcadm.sh update users/{id} -r lab -s email=…', descricao: 'Atualiza campos do usuário.' },
-    { endpoint: 'GET /admin/realms/lab/roles', cli: 'kcadm.sh get roles -r lab', descricao: 'Papéis do realm.' },
-    { endpoint: 'GET /realms/lab/protocol/openid-connect/userinfo', cli: 'curl -H "Authorization: Bearer eyJ…" …/userinfo', descricao: 'Endpoint de protocolo: aceita o token de um usuário.' },
+    {
+      endpoint: 'POST /realms/master/protocol/openid-connect/token',
+      cli: 'kcadm.sh config credentials --server http://localhost:28400 --realm master --user admin',
+      descricao:
+        'Token do admin (client admin-cli). O kcadm.sh guarda em ~/.keycloak/kcadm.config.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/users?search=a',
+      cli: 'kcadm.sh get users -r lab -q search=a',
+      descricao: 'Busca por nome, e-mail ou usuário.',
+    },
+    {
+      endpoint: 'PUT /admin/realms/lab/users/{id}',
+      cli: 'kcadm.sh update users/{id} -r lab -s email=…',
+      descricao: 'Atualiza campos do usuário.',
+    },
+    {
+      endpoint: 'GET /admin/realms/lab/roles',
+      cli: 'kcadm.sh get roles -r lab',
+      descricao: 'Papéis do realm.',
+    },
+    {
+      endpoint: 'GET /realms/lab/protocol/openid-connect/userinfo',
+      cli: 'curl -H "Authorization: Bearer eyJ…" …/userinfo',
+      descricao: 'Endpoint de protocolo: aceita o token de um usuário.',
+    },
   ];
 
   protected usarExemplo(exemplo: Exemplo): void {
@@ -123,7 +221,9 @@ export class ConsolePage {
           }),
         );
         this.resposta.set(r.dados);
-        this.historico.update((lista) => [{ pedido: { ...p }, status: r.dados.status }, ...lista].slice(0, 10));
+        this.historico.update((lista) =>
+          [{ pedido: { ...p }, status: r.dados.status }, ...lista].slice(0, 10),
+        );
       } catch (e) {
         this.erro.set(mensagemDeErro(e));
       } finally {

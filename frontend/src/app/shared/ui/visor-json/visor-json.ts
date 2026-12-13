@@ -9,7 +9,9 @@ import { BotaoCopiar } from '../botao-copiar/botao-copiar';
   template: `
     <details [open]="aberto()">
       <summary>{{ rotulo() }}</summary>
-      <div class="copiar"><app-botao-copiar [texto]="texto()" [rotulo]="'Copiar ' + rotulo()" /></div>
+      <div class="copiar">
+        <app-botao-copiar [texto]="texto()" [rotulo]="'Copiar ' + rotulo()" />
+      </div>
       <pre class="bloco-codigo" tabindex="0">{{ texto() }}</pre>
     </details>
   `,

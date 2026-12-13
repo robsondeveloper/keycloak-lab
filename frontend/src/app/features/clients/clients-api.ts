@@ -19,7 +19,9 @@ export class ClientsApi {
   }
 
   redirectUris(clientId: string, redirectUris: string[]) {
-    return this.http.put<Resultado<Cliente>>(this.url(clientId, '/redirect-uris'), { redirectUris });
+    return this.http.put<Resultado<Cliente>>(this.url(clientId, '/redirect-uris'), {
+      redirectUris,
+    });
   }
 
   segredo(clientId: string) {

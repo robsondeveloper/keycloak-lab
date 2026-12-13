@@ -67,7 +67,9 @@ export function formatarJson(valor: unknown): string {
 }
 
 /** Faixa de um status HTTP para colorir: 2xx ok, 401/403 negado, outros 4xx/5xx erro. */
-export function faixaStatus(status: number | null | undefined): 'ok' | 'neutro' | 'negado' | 'erro' {
+export function faixaStatus(
+  status: number | null | undefined,
+): 'ok' | 'neutro' | 'negado' | 'erro' {
   if (status === null || status === undefined) return 'neutro';
   if (status >= 200 && status < 300) return 'ok';
   if (status === 401 || status === 403) return 'negado';

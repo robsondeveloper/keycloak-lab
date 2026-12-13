@@ -71,7 +71,8 @@ import { formatarDuracao } from '../core/util/formatos';
 })
 export class StatusServidor {
   protected readonly status = inject(ServidorStatus);
-  protected readonly dica = 'Estado do Keycloak e do realm lab, atualizado a cada 15 s (fora do terminal)';
+  protected readonly dica =
+    'Estado do Keycloak e do realm lab, atualizado a cada 15 s (fora do terminal)';
 
   protected readonly texto = computed(() => {
     switch (this.status.estado()) {

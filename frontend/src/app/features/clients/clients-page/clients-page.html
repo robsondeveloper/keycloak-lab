@@ -1,8 +1,8 @@
 <app-pagina-cabecalho tipo="realm" caminho="/admin/realms/lab/clients" titulo="Realms e clients">
   <p>
     Cada aplicação que fala com o Keycloak é um <strong>client</strong>. O que muda entre eles é se
-    conseguem guardar um segredo (confidencial) ou não (público), quais fluxos podem usar e para onde o
-    Keycloak aceita devolver o navegador depois do login.
+    conseguem guardar um segredo (confidencial) ou não (público), quais fluxos podem usar e para
+    onde o Keycloak aceita devolver o navegador depois do login.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,10 +12,20 @@
       <strong>Experimente</strong>
       <ol>
         <li>Compare <code>lab-spa</code> e <code>lab-bff</code> lado a lado na tabela abaixo.</li>
-        <li>Rotacione o segredo do <code>lab-bff</code> e faça login com ele no <a routerLink="/fluxo-codigo">módulo 3</a>: a troca do code falha com <code>unauthorized_client</code>. Depois restaure.</li>
-        <li>Apague os redirect URIs do <code>lab-bff</code> e tente logar: o Keycloak para na própria tela de erro e não devolve o code a ninguém.</li>
+        <li>
+          Rotacione o segredo do <code>lab-bff</code> e faça login com ele no
+          <a routerLink="/fluxo-codigo">módulo 3</a>: a troca do code falha com
+          <code>unauthorized_client</code>. Depois restaure.
+        </li>
+        <li>
+          Apague os redirect URIs do <code>lab-bff</code> e tente logar: o Keycloak para na própria
+          tela de erro e não devolve o code a ninguém.
+        </li>
       </ol>
-      <p class="observe"><strong>Observe:</strong> o segredo só existe em client confidencial. O que protege o client público é o PKCE.</p>
+      <p class="observe">
+        <strong>Observe:</strong> o segredo só existe em client confidencial. O que protege o client
+        público é o PKCE.
+      </p>
     </div>
 
     <div class="mensagens" aria-live="polite">
@@ -38,16 +48,30 @@
             <li class="cartao">
               <div class="cartao__topo">
                 <strong class="mono">{{ c.clientId }}</strong>
-                <span class="badge" [class.badge--tipo]="!c.publico">{{ c.publico ? 'público' : 'confidencial' }}</span>
+                <span class="badge" [class.badge--tipo]="!c.publico">{{
+                  c.publico ? 'público' : 'confidencial'
+                }}</span>
               </div>
               <p class="cartao__nome">{{ c.nome }}</p>
               <ul class="chips">
-                @if (c.fluxoPadrao) { <li class="chip">authorization_code</li> }
-                @if (c.contasServico) { <li class="chip">client_credentials</li> }
-                @if (c.dispositivo) { <li class="chip">device_code</li> }
-                @if (c.tokenExchange) { <li class="chip">token-exchange</li> }
-                @if (c.fluxoDireto) { <li class="chip chip--alerta">password</li> }
-                @if (!c.fluxoPadrao && !c.contasServico && !c.dispositivo) { <li class="chip">só bearer (audiência)</li> }
+                @if (c.fluxoPadrao) {
+                  <li class="chip">authorization_code</li>
+                }
+                @if (c.contasServico) {
+                  <li class="chip">client_credentials</li>
+                }
+                @if (c.dispositivo) {
+                  <li class="chip">device_code</li>
+                }
+                @if (c.tokenExchange) {
+                  <li class="chip">token-exchange</li>
+                }
+                @if (c.fluxoDireto) {
+                  <li class="chip chip--alerta">password</li>
+                }
+                @if (!c.fluxoPadrao && !c.contasServico && !c.dispositivo) {
+                  <li class="chip">só bearer (audiência)</li>
+                }
               </ul>
             </li>
           }
@@ -65,7 +89,9 @@
             <span>A</span>
             <select (change)="escolher('A', $event)">
               @for (c of clients() ?? []; track c.clientId) {
-                <option [value]="c.clientId" [selected]="c.clientId === idA()">{{ c.clientId }}</option>
+                <option [value]="c.clientId" [selected]="c.clientId === idA()">
+                  {{ c.clientId }}
+                </option>
               }
             </select>
           </label>
@@ -73,7 +99,9 @@
             <span>B</span>
             <select (change)="escolher('B', $event)">
               @for (c of clients() ?? []; track c.clientId) {
-                <option [value]="c.clientId" [selected]="c.clientId === idB()">{{ c.clientId }}</option>
+                <option [value]="c.clientId" [selected]="c.clientId === idB()">
+                  {{ c.clientId }}
+                </option>
               }
             </select>
           </label>
@@ -88,16 +116,24 @@
             <thead>
               <tr>
                 <th scope="col">Configuração</th>
-                <th scope="col"><code>{{ idA() }}</code></th>
-                <th scope="col"><code>{{ idB() }}</code></th>
+                <th scope="col">
+                  <code>{{ idA() }}</code>
+                </th>
+                <th scope="col">
+                  <code>{{ idB() }}</code>
+                </th>
               </tr>
             </thead>
             <tbody>
               @for (linha of comparacao(); track linha.rotulo) {
                 <tr [class.diferente]="linha.a !== linha.b">
                   <th scope="row">{{ linha.rotulo }}</th>
-                  <td><span class="valor">{{ linha.a }}</span></td>
-                  <td><span class="valor">{{ linha.b }}</span></td>
+                  <td>
+                    <span class="valor">{{ linha.a }}</span>
+                  </td>
+                  <td>
+                    <span class="valor">{{ linha.b }}</span>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -114,7 +150,9 @@
           <span>Client</span>
           <select (change)="escolher('segredo', $event)">
             @for (c of confidenciais(); track c.clientId) {
-              <option [value]="c.clientId" [selected]="c.clientId === idSegredo()">{{ c.clientId }}</option>
+              <option [value]="c.clientId" [selected]="c.clientId === idSegredo()">
+                {{ c.clientId }}
+              </option>
             }
           </select>
         </label>
@@ -123,8 +161,15 @@
         <dl class="pares">
           <dt>client_secret</dt>
           <dd class="linha-segredo">
-            <code class="valor-secreto">{{ segredoVisivel() ? s.segredo : mascarar(s.segredo) }}</code>
-            <button type="button" class="botao botao--mini" (click)="segredoVisivel.set(!segredoVisivel())" [attr.aria-pressed]="segredoVisivel()">
+            <code class="valor-secreto">{{
+              segredoVisivel() ? s.segredo : mascarar(s.segredo)
+            }}</code>
+            <button
+              type="button"
+              class="botao botao--mini"
+              (click)="segredoVisivel.set(!segredoVisivel())"
+              [attr.aria-pressed]="segredoVisivel()"
+            >
               {{ segredoVisivel() ? 'Esconder' : 'Mostrar' }}
             </button>
             <app-botao-copiar [texto]="s.segredo" rotulo="Copiar o segredo" />
@@ -140,8 +185,22 @@
         </dl>
       }
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--tipo" (click)="rotacionar()" [disabled]="ocupado()">Rotacionar segredo</button>
-        <button type="button" class="botao" (click)="restaurar()" [disabled]="ocupado() || segredo()?.igualAoDoLab">Restaurar o do lab</button>
+        <button
+          type="button"
+          class="botao botao--tipo"
+          (click)="rotacionar()"
+          [disabled]="ocupado()"
+        >
+          Rotacionar segredo
+        </button>
+        <button
+          type="button"
+          class="botao"
+          (click)="restaurar()"
+          [disabled]="ocupado() || segredo()?.igualAoDoLab"
+        >
+          Restaurar o do lab
+        </button>
       </div>
     </section>
 
@@ -153,24 +212,42 @@
           <select (change)="escolher('redirect', $event)">
             @for (c of clients() ?? []; track c.clientId) {
               @if (c.fluxoPadrao) {
-                <option [value]="c.clientId" [selected]="c.clientId === idRedirect()">{{ c.clientId }}</option>
+                <option [value]="c.clientId" [selected]="c.clientId === idRedirect()">
+                  {{ c.clientId }}
+                </option>
               }
             }
           </select>
         </label>
       </div>
       <p class="painel__nota">
-        Um por linha. O Keycloak compara a <code>redirect_uri</code> do pedido de login com esta lista e
-        só devolve o <em>code</em> para um endereço cadastrado.
+        Um por linha. O Keycloak compara a <code>redirect_uri</code> do pedido de login com esta
+        lista e só devolve o <em>code</em> para um endereço cadastrado.
       </p>
       <label class="campo campo--largo">
         <span class="sr-only">Redirect URIs de {{ idRedirect() }}, um por linha</span>
-        <textarea class="textarea-mono" rows="4" [value]="textoRedirects()" (input)="editarRedirects($event)"></textarea>
+        <textarea
+          class="textarea-mono"
+          rows="4"
+          [value]="textoRedirects()"
+          (input)="editarRedirects($event)"
+        ></textarea>
       </label>
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--tipo" (click)="salvarRedirects()" [disabled]="ocupado()">Salvar</button>
-        <button type="button" class="botao botao--fantasma" (click)="textoRedirects.set('')">Esvaziar</button>
-        <button type="button" class="botao" (click)="restaurarTudo()" [disabled]="ocupado()">Restaurar tudo (Preparar)</button>
+        <button
+          type="button"
+          class="botao botao--tipo"
+          (click)="salvarRedirects()"
+          [disabled]="ocupado()"
+        >
+          Salvar
+        </button>
+        <button type="button" class="botao botao--fantasma" (click)="textoRedirects.set('')">
+          Esvaziar
+        </button>
+        <button type="button" class="botao" (click)="restaurarTudo()" [disabled]="ocupado()">
+          Restaurar tudo (Preparar)
+        </button>
       </div>
     </section>
   </div>
@@ -182,36 +259,40 @@
     <p>
       Um <strong>client confidencial</strong> roda num servidor e guarda um segredo
       (<code>client_secret</code>) que manda junto em toda chamada ao token endpoint. Um
-      <strong>client público</strong> roda no navegador ou num app instalado: qualquer segredo ali seria
-      lido por quem abrisse o código, então ele não tem nenhum.
+      <strong>client público</strong> roda no navegador ou num app instalado: qualquer segredo ali
+      seria lido por quem abrisse o código, então ele não tem nenhum.
     </p>
 
     <h3>O que protege o client público</h3>
     <p>
       O <strong>PKCE</strong>: a cada login o client inventa um segredo de uso único
-      (<code>code_verifier</code>) e manda só o hash dele no início. Quem interceptar o <em>code</em> não
-      tem o verifier e não consegue trocá-lo por tokens. Hoje o PKCE é recomendado também para clients
-      confidenciais (OAuth 2.1).
+      (<code>code_verifier</code>) e manda só o hash dele no início. Quem interceptar o
+      <em>code</em> não tem o verifier e não consegue trocá-lo por tokens. Hoje o PKCE é recomendado
+      também para clients confidenciais (OAuth 2.1).
     </p>
 
     <h3>Redirect URI</h3>
     <p>
-      É a principal defesa contra roubo de code: o Keycloak só redireciona para endereços cadastrados.
-      Curingas como <code>https://app.com/*</code> são cômodos, mas abrem espaço para <em>open redirect</em>;
-      prefira URIs exatas.
+      É a principal defesa contra roubo de code: o Keycloak só redireciona para endereços
+      cadastrados. Curingas como <code>https://app.com/*</code> são cômodos, mas abrem espaço para
+      <em>open redirect</em>; prefira URIs exatas.
     </p>
 
     <h3>Client scopes</h3>
     <p>
       Pacotes reutilizáveis de claims e papéis. Os <strong>padrão</strong> entram em todo token do
-      client; os <strong>opcionais</strong> só quando o pedido traz o escopo (<code>scope=offline_access</code>).
-      O scope <code>lab-api-audience</code> é o que coloca <code>lab-api</code> no <code>aud</code>.
+      client; os <strong>opcionais</strong> só quando o pedido traz o escopo
+      (<code>scope=offline_access</code>). O scope <code>lab-api-audience</code> é o que coloca
+      <code>lab-api</code> no <code>aud</code>.
     </p>
 
     <h3>Os clients do lab</h3>
     <ul>
       <li><code>lab-spa</code>: público, código + PKCE.</li>
-      <li><code>lab-bff</code>: confidencial, código + PKCE + segredo, token exchange e backchannel logout.</li>
+      <li>
+        <code>lab-bff</code>: confidencial, código + PKCE + segredo, token exchange e backchannel
+        logout.
+      </li>
       <li><code>lab-servico</code>: só client credentials (conta de serviço).</li>
       <li><code>lab-dispositivo</code>: público, device grant.</li>
       <li><code>lab-api</code>: não faz login; é a audiência da API protegida.</li>
@@ -222,8 +303,8 @@
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
       Segredo de client é credencial: não vai para o repositório nem para o frontend. Em produção,
-      prefira <code>private_key_jwt</code> ou mTLS a segredos compartilhados, e rotacione com janela de
-      transição (o Keycloak permite manter o segredo anterior válido por um tempo).
+      prefira <code>private_key_jwt</code> ou mTLS a segredos compartilhados, e rotacione com janela
+      de transição (o Keycloak permite manter o segredo anterior válido por um tempo).
     </div>
   </aside>
 </div>

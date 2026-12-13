@@ -18,7 +18,11 @@ interface LinhaClaim {
     <div class="rolagem-x">
       <table class="tabela">
         @if (legenda()) {
-          <caption>{{ legenda() }}</caption>
+          <caption>
+            {{
+              legenda()
+            }}
+          </caption>
         }
         <thead>
           <tr>
@@ -30,7 +34,9 @@ interface LinhaClaim {
         <tbody>
           @for (linha of linhas(); track linha.nome) {
             <tr [class.destaque]="linha.destaque">
-              <th scope="row"><code>{{ linha.nome }}</code></th>
+              <th scope="row">
+                <code>{{ linha.nome }}</code>
+              </th>
               <td>
                 <code class="valor">{{ linha.valor }}</code>
                 @if (linha.data) {
@@ -40,7 +46,9 @@ interface LinhaClaim {
               <td class="explicacao">{{ linha.explicacao ?? '' }}</td>
             </tr>
           } @empty {
-            <tr><td colspan="3" class="fraco">Sem claims.</td></tr>
+            <tr>
+              <td colspan="3" class="fraco">Sem claims.</td>
+            </tr>
           }
         </tbody>
       </table>
