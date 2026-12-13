@@ -49,6 +49,7 @@ Ideias centrais que o laboratório explora:
 keycloak-lab/
 ├── backend/               # Quarkus 4 (Java 25): API didática, BFF dos fluxos e API protegida /v1/protegido/*
 ├── frontend/              # Angular 22
+├── e2e/                   # Playwright: critérios de aceite pela interface e axe com contraste
 ├── keycloak/keycloak.env  # configuração comentada do Keycloak (banco, hostname v2, health, admin inicial)
 ├── ldap/lldap.env         # configuração comentada do LLDAP (base DN, senha do admin, segredos)
 ├── docs/API.md            # contrato da API REST
@@ -273,6 +274,33 @@ mudar, o teste nem compila. O contraste fica de fora (o jsdom não calcula cores
 
 Sem Node instalado, o mesmo pelo container:
 `docker run --rm -v "$PWD/frontend":/app -w /app node:24-alpine sh -c 'npm ci && npx ng test --watch=false'`.
+
+**Testes de ponta a ponta** (Playwright, com o lab inteiro no ar). Eles conferem pela interface, num
+Chromium de verdade, os critérios de aceite do lab. Cada um é um teste independente:
+
+- o fluxo de código pela tela de login real, com a linha do tempo;
+- a anatomia (assinatura pela JWKS e payload adulterado);
+- a matriz 401/403/200 da API protegida;
+- o device flow aprovado em outra aba, com `slow_down`;
+- o login do `diego` depois da sincronização;
+- o link do e-mail no Mailpit;
+- o backchannel logout ao vivo;
+- o step-up por `acr`.
+
+Também passam o **axe-core com contraste de cores** em todas as telas e nos estados com dados, e falham se
+aparecer erro no console do navegador.
+
+```bash
+docker compose up -d --build
+cd e2e
+npm ci
+npx playwright install chromium   # só na primeira vez
+npx playwright test               # ~40 s, um teste por vez (todos mexem no mesmo realm)
+npx playwright show-report        # relatório HTML, com trace e captura dos que falharem
+```
+
+Os testes rodam no host porque o navegador precisa chegar a `localhost:24400` e `localhost:28400`
+(o issuer e os redirecionamentos usam esses endereços). Outra URL do frontend: `LAB_URL=http://… npx playwright test`.
 
 ## Configuração do Keycloak
 
